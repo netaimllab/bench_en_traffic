@@ -1,4 +1,4 @@
-"""Summarize resource samples recorded by the guarded revision runner."""
+"""Summarize memory, swap and GPU measurements recorded during an experiment."""
 
 from __future__ import annotations
 
@@ -72,7 +72,7 @@ def summarize_resource_samples(path: str | Path) -> dict[str, Any]:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Summarize revision resource telemetry")
+    parser = argparse.ArgumentParser(description="Summarize experiment resource usage")
     parser.add_argument("--input", required=True, help="Resource sample CSV")
     parser.add_argument("--output", required=True, help="Summary JSON path")
     args = parser.parse_args()

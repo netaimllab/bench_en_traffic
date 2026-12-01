@@ -96,7 +96,7 @@ def build_mlp_protocol_table(
 
 
 def build_normalization_protocol_table(normalization: pd.DataFrame) -> pd.DataFrame:
-    """Give each trained run pair equal weight, irrespective of class support."""
+    """Average eligible class rows within each endpoint pair, then weight pairs equally."""
     selected = normalization.loc[
         normalization["method"].eq("shap")
         & normalization["protocol_id"].isin(["S2_forward_time", "S3_rolling_window"])
@@ -361,8 +361,8 @@ def build(
     report: dict[str, Any] = {
         "status": "passed",
         "normalization_contrast_aggregation": [
-            "mean class rows within each trained run pair",
-            "mean run-pair values within each dataset, normalization and protocol",
+            "average class rows within each endpoint pair",
+            "average endpoint-pair values within each dataset, normalization and protocol",
             "S3 protocol mean minus S2 protocol mean",
         ],
         "source_hashes": source_hashes,
@@ -408,8 +408,8 @@ def build(
             "unit": "temporal_configuration_pair",
             "support": "all_available_correct_classes_per_model",
             "aggregation": [
-                "mean class rows within each trained run pair",
-                "mean run-pair values within each temporal configuration pair",
+                "average class rows within each endpoint pair",
+                "average endpoint-pair values within each temporal configuration pair",
                 "mean configuration-pair values within each dataset and model",
             ],
         },

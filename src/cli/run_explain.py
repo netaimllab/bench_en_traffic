@@ -87,15 +87,10 @@ def _select_predicted_class_shap(
             # Exact match: model.classes_ aligns 1:1 with SHAP output axis
             label_to_idx = {label: idx for idx, label in enumerate(labels)}
         elif len(labels) < n_shap_classes:
-            # SHAP returned more classes than model.classes_ (common with
-            # LightGBM/XGBoost when integer labels are non-contiguous, e.g.,
-            # labels {0,3,5,12,...} cause num_class = max_label+1 internally).
-            # In this case SHAP axis i corresponds to internal class i, and
-            # model.classes_ are the actual label values used as direct indices.
+            # For a wider SHAP class axis, try the integer label values as column indices.
             try:
                 int_labels = labels.astype(int)
                 if int_labels.max() < n_shap_classes:
-                    # Labels ARE the SHAP axis indices (e.g., label 5 -> axis 5)
                     label_to_idx = {label: int(label) for label in labels}
                 else:
                     # Fallback: positional mapping
@@ -349,7 +344,7 @@ def main() -> None:
                     raise RuntimeError("; ".join(issues))
             continue
 
-        # Use per-model SHAP sample override if configured (e.g., RF gets fewer SHAP samples)
+        # A model-specific sample cap takes precedence over the dataset default.
         effective_n_per_class = shap_n_per_class_override.get(
             model_name,
             shap_n_per_class_override.get(model_family, n_per_class),

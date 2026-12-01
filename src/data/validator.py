@@ -50,7 +50,7 @@ def validate_features(
 
     flagged = null_ratio[null_ratio > null_threshold]
     if not flagged.empty:
-        # Do not hard fail by default; caller can enforce strict mode.
+        # Report high missing-value rates without rejecting the dataset.
         print(
             "[validator] features above null threshold:",
             {k: float(v) for k, v in flagged.to_dict().items()},

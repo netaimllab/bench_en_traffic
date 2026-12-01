@@ -887,7 +887,7 @@ def audit_outputs(config_path: str | Path) -> dict[str, Any]:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Audit completed revision artifacts")
+    parser = argparse.ArgumentParser(description="Validate the outputs of a completed benchmark run")
     parser.add_argument("--config", required=True)
     args = parser.parse_args()
     print(json.dumps(audit_outputs(args.config), indent=2, sort_keys=True))

@@ -1,7 +1,7 @@
-"""Read-only numerical audit of saved IG arrays, including both S2 endpoints.
+"""Check saved Integrated Gradients arrays, including both S2 endpoints.
 
-Write diagnostics to a NEW directory outside the preserved experiment root.
-No fitted model, split, attribution, or historical runtime file is rewritten.
+Write diagnostics to a new directory outside the experiment root. The input
+arrays and model files remain unchanged.
 """
 
 from __future__ import annotations

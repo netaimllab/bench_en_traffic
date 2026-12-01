@@ -1,4 +1,4 @@
-"""Recompute the support sensitivity from the audited grid and frozen scores."""
+"""Compare protocol contrasts at different minimum numbers of correctly classified flows."""
 import argparse
 import hashlib
 import json

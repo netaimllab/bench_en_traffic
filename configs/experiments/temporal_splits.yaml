@@ -25,7 +25,8 @@ S1_in_time:
     train: 0.60
     val:   0.20
     test:  0.20
-  # Stratification is a fallback for periods with fewer than three distinct dates.
+  # If date blocks cannot form all three partitions or the training block has
+  # fewer than two classes, split rows instead, stratifying when feasible.
   fallback_stratify_by: "class_label"
   flow_isolation: true
 

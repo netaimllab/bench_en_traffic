@@ -1,4 +1,4 @@
-"""Generate motivational figure: same model, different months, different explanations."""
+"""Draw the hypothetical SHAP feature rankings for the two months in Figure 1."""
 import matplotlib as mpl
 mpl.use("Agg")
 mpl.rcParams["pdf.fonttype"] = 42

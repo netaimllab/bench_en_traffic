@@ -59,8 +59,7 @@ def _nested_positions(
 ) -> dict[int, np.ndarray]:
     labels = meta["label"].to_numpy(dtype=int)
     predictions = meta["y_pred"].to_numpy(dtype=int)
-    # Production class-level SHAP aggregates are computed on correctly
-    # classified samples only. Match that population before varying its budget.
+    # Restrict to correct predictions before subsampling, as in the class-level SHAP analysis.
     class_positions = np.flatnonzero(
         (labels == int(class_id)) & (predictions == labels)
     )

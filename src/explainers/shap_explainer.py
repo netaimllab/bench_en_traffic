@@ -6,15 +6,10 @@ import numpy as np
 
 
 def _normalize_shap_shape(values: Any, n_samples: int, n_features: int = 0) -> np.ndarray:
-    """Normalize SHAP output to (n_samples, n_classes, n_features) or (n_samples, n_features).
+    """Keep single-output arrays as (samples, features).
 
-    SHAP versions and explainer types return different axis orders:
-    - TreeExplainer.shap_values() (older SHAP): list of (n_samples, n_features), one per class
-    - TreeExplainer.shap_values() (SHAP >=0.42): ndarray (n_samples, n_features, n_classes)
-    - LinearExplainer.shap_values(): list of (n_samples, n_features) or ndarray
-    - Explainer.__call__().values: (n_samples, n_features) or (n_samples, n_classes, n_features)
-
-    We normalize to (n_samples, n_classes, n_features) for downstream processing.
+    For multiclass output, stack per-class arrays or reorder a three-dimensional
+    array to (samples, classes, features). Use the feature count when provided.
     """
     if isinstance(values, list):
         # List of per-class arrays: each (n_samples, n_features)
@@ -32,7 +27,7 @@ def _normalize_shap_shape(values: Any, n_samples: int, n_features: int = 0) -> n
                 # (n_samples, n_classes, n_features) — already correct
                 return arr
             elif arr.shape[1] == n_features:
-                # (n_samples, n_features, n_classes) — SHAP >=0.42 TreeExplainer format
+                # Feature axis before the output-class axis.
                 return np.moveaxis(arr, 2, 1)  # -> (n_samples, n_classes, n_features)
             elif arr.shape[0] == n_features:
                 # (n_features, n_samples, n_classes) — unlikely but handle
@@ -56,17 +51,15 @@ def _linear_shap_for_logistic(
 
     bg = background if background is not None else x
 
-    # LinearExplainer only needs background for mean/covariance baseline.
-    # Cap to 1000 samples — sufficient for stable baseline, avoids O(n^2) covariance on large backgrounds.
+    # Limit the rows passed to LinearExplainer. Its masker can subsample them further.
     _LINEAR_BG_CAP = 1000
     if bg.shape[0] > _LINEAR_BG_CAP:
         rng = np.random.default_rng(42)
         idx = rng.choice(bg.shape[0], _LINEAR_BG_CAP, replace=False)
         bg = bg[idx]
 
-    # CalibratedClassifierCV wraps one estimator per CV fold.
-    # For compatibility with LinearExplainer, compute fold-level SHAP values
-    # on the underlying linear estimators and average them.
+    # For a calibrated wrapper, average the underlying estimators' attributions,
+    # not attributions to the calibrated probabilities. The benchmark LR is uncalibrated.
     if hasattr(model, "calibrated_classifiers_"):
         fold_values = []
         for calibrated in model.calibrated_classifiers_:

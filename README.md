@@ -4,7 +4,7 @@ Reproducibility materials for **Benchmarking the Temporal Stability of Explanati
 
 The benchmark compares explanations across seeds within a period (S1), across periods for a frozen classifier (S2), and across separately trained rolling windows (S3). It covers 252 core classifier fits on three CESNET datasets. The Random Forest ablation and neural-network study are separate. This repository contains code, experiment configurations and derived numerical data; it does not redistribute network traffic.
 
-## Verify the results without installing dependencies
+## Verify the results with the Python standard library
 
 From this directory, using Python 3.10 or later:
 
@@ -20,7 +20,7 @@ The verifier checks SHA-256 hashes and reconstructs the Explanation Drift Index 
 | QUICEXT-25 | 96 | 4,253 | 60 | +0.09118 |
 | QUIC22 | 48 | 2,314 | 24 | Not evaluated: no S3 |
 
-The EDI contrasts average classes within endpoint pairs, then pairs within each protocol. In S2, the two endpoints are training and test flows from one fitted classifier. The contrasts describe the evaluated configurations rather than a causal effect of retraining. The 11,991 measurements are not independent trials. The SHapley Additive exPlanations (SHAP) analysis uses correctly classified flows within each class. Permutation importance (PI) compares global feature rankings using the two rank-based components.
+The EDI contrasts average classes within endpoint pairs, then pairs within each protocol. In S2, the two endpoints are training and test flows from one fitted classifier. The contrasts describe the evaluated configurations rather than a causal effect of retraining. The 11,991 measurements are not independent trials. The SHapley Additive exPlanations (SHAP) analysis uses correctly classified flows within each class. For permutation importance (PI), the benchmark compares global feature rankings using top-10 overlap and Spearman rank correlation.
 
 ## Rebuild publication tables and figures
 

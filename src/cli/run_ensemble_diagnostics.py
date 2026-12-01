@@ -59,7 +59,7 @@ def _lightgbm_tree_matrix(model: Any, n_features: int) -> np.ndarray:
 
 
 def tree_importance_matrix(model: Any, model_family: str, n_features: int) -> np.ndarray:
-    """Return one normalized-compatible feature-importance vector per tree."""
+    """Return per-tree feature importances: impurity-based scores for RF or split gains for boosters."""
     family = str(model_family).lower()
     if family == "random_forest":
         rows = [np.asarray(tree.feature_importances_, dtype=float) for tree in model.estimators_]

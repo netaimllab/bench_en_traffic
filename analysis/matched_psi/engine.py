@@ -1,4 +1,4 @@
-"""Pure, reference-only PSI and deterministic endpoint-wise resampling."""
+"""Compute PSI using reference-derived bins and reproducibly subsample each endpoint."""
 import hashlib
 import json
 import numpy as np

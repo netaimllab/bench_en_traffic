@@ -1,4 +1,4 @@
-"""Read verified endpoint arrays; sample nested budgets using the locked ID rule."""
+"""Select nested samples by hashing flow IDs and compute drift at each sample size."""
 import base64
 import hashlib
 import json

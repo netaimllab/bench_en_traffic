@@ -1,4 +1,4 @@
-"""Class-level descriptive PSI--EDI associations on audited, paired conditions."""
+"""Summarize class-level associations between feature PSI and explanation drift."""
 from collections import Counter
 from itertools import product
 import numpy as np

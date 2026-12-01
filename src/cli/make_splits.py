@@ -164,8 +164,7 @@ def _build_manifest(
                 train = base[date_series.isin(train_dates)].copy()
                 val = base[date_series.isin(val_dates)].copy()
                 test = base[date_series.isin(test_dates)].copy()
-                # Guardrail for tiny datasets: preserve date blocks when possible, but
-                # fallback to stratified row-level split if train loses class coverage.
+                # A classifier needs at least two training classes.
                 if train[label_col].nunique(dropna=False) < 2:
                     train, rem = _safe_stratified_split(base, label_col=label_col, test_size=1.0 - spec.train_frac, seed=seed)
                     val_share = spec.val_frac / (spec.val_frac + spec.test_frac)

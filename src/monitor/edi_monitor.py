@@ -463,7 +463,7 @@ def main() -> None:
     parser.add_argument(
         "--allow-run-overlap",
         action="store_true",
-        help="Permit calibration/evaluation run reuse (not allowed for revision results)",
+        help="Allow calibration and evaluation to share runs. The benchmark keeps them disjoint.",
     )
     args = parser.parse_args()
 

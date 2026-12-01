@@ -54,7 +54,7 @@ def _smallest_passing_step(
     *,
     expected_run_ids: set[str],
 ) -> int | None:
-    """Return the first step at which every selected run passes both gates."""
+    """Return the smallest step count meeting both completeness-error limits for every selected run."""
     if results.empty:
         return None
     for step in sorted(results["steps"].astype(int).unique()):

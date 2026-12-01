@@ -36,11 +36,7 @@ def get_feature_columns(
     label_col: str = "label",
     extra_blocked: frozenset[str] | None = None,
 ) -> list[str]:
-    """Return numeric feature columns, excluding all metadata/ID/label columns.
-
-    This is the single source of truth for feature column selection across the
-    entire pipeline (train, explain, drift, metrics).
-    """
+    """Return numeric candidate columns after excluding known metadata and specified IDs and labels."""
     blocked = BLOCKED_META_COLS | {id_col, label_col}
     if extra_blocked:
         blocked = blocked | extra_blocked
@@ -57,10 +53,9 @@ def get_configured_feature_columns(
     """Resolve an explicit dataset feature policy and validate the raw schema.
 
     CESNET exports contain numeric auxiliary fields alongside model features.
-    Automatic numeric-column selection is therefore unsafe. Real dataset configs
-    use an ordered ``feature_policy.include`` allowlist and account for every
-    remaining numeric export column in ``feature_policy.exclude``. Synthetic and
-    legacy test configs without a policy retain the generic selector.
+    The benchmark datasets specify an ordered feature list and explicitly exclude
+    the remaining numeric fields. Without a policy, selection uses column type
+    and the metadata exclusion list instead.
     """
     id_col = str(dataset_cfg.get("id_col", "sample_id"))
     label_col = str(dataset_cfg.get("label_col", "label"))

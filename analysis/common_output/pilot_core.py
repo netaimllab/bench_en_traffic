@@ -1,4 +1,4 @@
-"""Matched-output primitives. No fitted research model is loaded on import."""
+"""Select cohorts and compare attributions to class probabilities across model families."""
 from __future__ import annotations
 
 import hashlib

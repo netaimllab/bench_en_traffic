@@ -65,7 +65,7 @@ def validate_roles(
     report: dict[str, Any], *, run_id: str, protocol: str,
     directory: Path, gates: dict[str, Any], steps: int,
 ) -> list[str]:
-    """Reject absent roles, stale diagnostics, nonfinite values and failed gates."""
+    """List missing roles, mismatched diagnostics and violations of numerical tolerances."""
     issues: list[str] = []
     expected = {"test", "train"} if protocol == "S2_forward_time" else {"test"}
     roles = report.get("roles", {})

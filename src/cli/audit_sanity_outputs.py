@@ -53,7 +53,7 @@ def audit_sanity_outputs(config_path: str | Path) -> dict[str, Any]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Audit a revision sanity-check supplement"
+        description="Validate run coverage and permutation-importance randomization results"
     )
     parser.add_argument("--config", required=True)
     args = parser.parse_args()

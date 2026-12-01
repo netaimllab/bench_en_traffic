@@ -581,8 +581,8 @@ def main() -> None:
                 )
             )
 
-        # S1 baseline: independent runs from the same period/configuration.
-        # This estimates training/split variability without calendar-time drift.
+        # S1 compares fits from different seeds in the same period. Both the fitted
+        # model and the sampled flows can vary, so this measures end-to-end repeatability.
         s1_groups: dict[tuple, list[ShapArtifact]] = defaultdict(list)
         for art in shap_artifacts:
             if art.protocol_id != "S1_in_time":

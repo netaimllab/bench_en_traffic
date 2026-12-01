@@ -24,7 +24,7 @@ def compute_permutation_importance(
             except ValueError:
                 n_jobs = 1
         else:
-            # Safe-by-default to avoid OOM/process storms on large-core systems.
+            # One worker limits memory use when no parallelism is requested.
             n_jobs = 1
     if int(n_jobs) == 0:
         n_jobs = 1
