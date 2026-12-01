@@ -5,17 +5,26 @@
 \begin{document}
 \setlength{\columnwidth}{252pt}
 \begin{tikzpicture}[
-    node distance=4mm,
     box/.style={rectangle, rounded corners=2pt, draw=black!65, fill=blue!5,
-      text width=0.88\columnwidth, align=center, font=\footnotesize, inner sep=4pt},
+      align=center, font=\footnotesize, inner sep=4pt},
+    branch/.style={box, text width=.40\columnwidth, minimum height=10mm},
     arrow/.style={-{Latex[length=2mm]}, line width=0.6pt}
   ]
-    \node[box] (cal) {S1-primary calibration rows $\rightarrow$ per-model percentile threshold $\tau$};
-    \node[box, below=of cal] (val) {Disjoint S1 robustness rows $\rightarrow$ baseline-validation exceedance burden};
-    \node[box, below=of val] (temp) {S2/S3 class-window rows $\rightarrow$ temporal-shift exceedance burden};
-    \node[box, below=of temp] (review) {Threshold exceedance $\rightarrow$ operator review, not an incident label};
-    \draw[arrow] (cal) -- (val);
-    \draw[arrow] (val) -- (temp);
-    \draw[arrow] (temp) -- (review);
+    \node[box, text width=.88\columnwidth] (cal)
+      {Set a percentile threshold $\tau$ for each model using S1-primary.};
+    \node[branch, below=7mm of cal, xshift=-.245\columnwidth] (val)
+      {Held-out S1\\Baseline exceedance rate};
+    \node[branch, below=7mm of cal, xshift=.245\columnwidth] (temp)
+      {S2/S3 comparisons\\Temporal exceedance rate};
+    \node[box, text width=.88\columnwidth, below=7mm of val, xshift=.245\columnwidth] (review)
+      {Review class-window pairs above $\tau$.\\An exceedance is not a confirmed incident.};
+    \coordinate (fork) at ([yshift=-3mm]cal.south);
+    \draw[line width=0.6pt] (cal.south) -- (fork);
+    \draw[arrow] (fork) -| (val.north);
+    \draw[arrow] (fork) -| (temp.north);
+    \coordinate (merge) at ([yshift=3mm]review.north);
+    \draw[line width=0.6pt] (val.south) |- (merge);
+    \draw[line width=0.6pt] (temp.south) |- (merge);
+    \draw[arrow] (merge) -- (review.north);
   \end{tikzpicture}
 \end{document}

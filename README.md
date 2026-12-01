@@ -20,7 +20,7 @@ The verifier checks SHA-256 hashes and reconstructs the Explanation Drift Index 
 | QUICEXT-25 | 96 | 4,253 | 60 | +0.09118 |
 | QUIC22 | 48 | 2,314 | 24 | Not evaluated: no S3 |
 
-The EDI contrasts average classes within run pairs, then pairs within each protocol. They describe the evaluated configurations rather than a causal effect of retraining. The 11,991 measurements are not independent trials. The SHapley Additive exPlanations (SHAP) analysis uses correctly classified flows within each class. Permutation importance (PI) compares global feature rankings using the two rank-based components.
+The EDI contrasts average classes within endpoint pairs, then pairs within each protocol. In S2, the two endpoints are training and test flows from one fitted classifier. The contrasts describe the evaluated configurations rather than a causal effect of retraining. The 11,991 measurements are not independent trials. The SHapley Additive exPlanations (SHAP) analysis uses correctly classified flows within each class. Permutation importance (PI) compares global feature rankings using the two rank-based components.
 
 ## Rebuild publication tables and figures
 

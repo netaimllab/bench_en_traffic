@@ -37,7 +37,7 @@
   arrow/.style={
     -Stealth, thick, draw=black!60,
   },
-  label/.style={
+  headingfont/.style={
     font=\scriptsize\bfseries, text=black!70,
   },
 ]
@@ -45,25 +45,25 @@
 \node[dataset] (qe)  at (0, 0)   {QUICEXT-25\\{\scriptsize 12 mo., 43 feat.}};
 \node[dataset] (q22) at (0,-0.8) {QUIC22\\{\scriptsize 4 wk., 43 feat.}};
 \begin{scope}[on background layer]
-  \node[group, fit=(tls)(qe)(q22), label={[label]above:Datasets}] (dg) {};
+  \node[group, fit=(tls)(qe)(q22), label={[headingfont]above:Datasets}] (dg) {};
 \end{scope}
 \node[process] (s1) at (3.2, 0.8) {S1: In-Time\\{\scriptsize Baseline}};
 \node[process] (s2) at (3.2, 0)   {S2: Frozen-Model\\{\scriptsize Forward}};
 \node[process] (s3) at (3.2,-0.8) {S3: Adaptive\\{\scriptsize Retraining}};
 \begin{scope}[on background layer]
-  \node[group, fit=(s1)(s2)(s3), label={[label]above:Temporal Protocols}] (pg) {};
+  \node[group, fit=(s1)(s2)(s3), label={[headingfont]above:Temporal Protocols}] (pg) {};
 \end{scope}
 \node[model] (xgb) at (6, 1.0)  {XGBoost};
 \node[model] (lgb) at (6, 0.35) {LightGBM};
 \node[model] (rf)  at (6,-0.35) {Random Forest};
 \node[model] (lr)  at (6,-1.0)  {Logistic Reg.};
 \begin{scope}[on background layer]
-  \node[group, fit=(xgb)(lgb)(rf)(lr), label={[label]above:Models}] (mg) {};
+  \node[group, fit=(xgb)(lgb)(rf)(lr), label={[headingfont]above:Models}] (mg) {};
 \end{scope}
 \node[process] (shap) at (8.5, 0.4)  {SHAP\\{\scriptsize S1/S2/S3}};
 \node[process] (pi)   at (8.5,-0.4)  {Perm.\ Imp.\\{\scriptsize S1/S3}};
 \begin{scope}[on background layer]
-  \node[group, fit=(shap)(pi), label={[label]above:Explainers}] (eg) {};
+  \node[group, fit=(shap)(pi), label={[headingfont]above:Explainers}] (eg) {};
 \end{scope}
 \node[metric] (tko)  at (11, 1.1)  {TKO@$k$};
 \node[metric] (rho)  at (11, 0.5)  {Spearman $\rho$};
@@ -71,12 +71,12 @@
 \node[metric] (w1)   at (11,-0.7)  {$W_1$ shift};
 \node[metric] (edi)  at (11,-1.3)  {EDI (composite)};
 \begin{scope}[on background layer]
-  \node[group, fit=(tko)(rho)(sign)(w1)(edi), label={[label]above:Stability Metrics}] (smg) {};
+  \node[group, fit=(tko)(rho)(sign)(w1)(edi), label={[headingfont]above:Stability Metrics}] (smg) {};
 \end{scope}
 \node[output] (stats)  at (14, 0.4)  {Descriptive\\Comparisons};
 \node[output] (recom)  at (14,-0.4)  {Monitor\\Assessment};
 \begin{scope}[on background layer]
-  \node[group, fit=(stats)(recom), label={[label]above:Outputs}] (og) {};
+  \node[group, fit=(stats)(recom), label={[headingfont]above:Outputs}] (og) {};
 \end{scope}
 \draw[arrow] (dg.east) -- (pg.west);
 \draw[arrow] (pg.east) -- (mg.west);
