@@ -1,0 +1,23 @@
+output_root: revision_runs/v3/monitor_budget_sensitivity
+subsample_seeds: [42, 456, 2026]
+sign_eps: 1.0e-6
+percentiles: [60, 70, 80, 90, 95]
+
+datasets:
+  - dataset_id: tls_year22
+    experiment_config: configs/experiments/revision_v2/tls_year22.yaml
+    source_root: revision_runs/v2/tls_year22
+    stability_root: revision_runs/v3/tls_year22_ediq95
+    budgets_per_class: [25, 50, 100]
+
+  - dataset_id: quicext25
+    experiment_config: configs/experiments/revision_v2/quicext25.yaml
+    source_root: revision_runs/v2/quicext25_r2
+    stability_root: revision_runs/v3/quicext25_ediq95
+    budgets_per_class: [10, 25, 50]
+
+  - dataset_id: quic22
+    experiment_config: configs/experiments/revision_v2/quic22.yaml
+    source_root: revision_runs/v2/quic22
+    stability_root: revision_runs/v3/quic22_ediq95
+    budgets_per_class: [10, 25, 50]

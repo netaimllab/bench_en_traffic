@@ -1,0 +1,34 @@
+tko_k_values: [5, 10, 20, 30]
+primary_tko_k: 10
+
+edi:
+  weights: [0.25, 0.25, 0.25, 0.25]
+  # W1 is scaled only from the declared, within-period S1 calibration
+  # configuration. No S2/S3 outcome contributes to the denominator.
+  w1_reference_quantile: 0.95
+  w1_ref95_frozen: null
+  # Frozen from the audited TreeSHAP diagnostic under source fingerprint
+  # 3ea07f1530e836dfbe49d27e1bb2a315f288a1525187534a49d21c7407b1163f.
+  w1_ref95_frozen_by_dataset:
+    tls_year22: 0.11756946474016451
+  w1_reference_config_ids_by_dataset:
+    tls_year22: [S1-TLS-primary]
+    quicext25: [S1-QE-primary]
+    quic22: [S1-QUIC-primary]
+  require_reference_match: true
+  sign_eps: 1.0e-6
+
+stats:
+  n_bootstrap: 1000
+  paired_min_n: 20
+  correction: holm_bonferroni
+
+# Only the W1 term varies across these sensitivity analyses;
+# TKO, rho, sign stability, and EDI weights are held fixed.
+edi_normalization_configs:
+  q90_clip: {method: quantile_clip, quantile: 0.90}
+  q95_clip: {method: quantile_clip, quantile: 0.95}
+  q99_clip: {method: quantile_clip, quantile: 0.99}
+  calibration_minmax: {method: minmax_clip}
+  calibration_ecdf: {method: reference_ecdf}
+  without_w1: {method: omit_w1}

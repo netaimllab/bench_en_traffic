@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "configuration": "S2-TLS-long",
+  "model_seed": 42,
+  "versions": {
+    "numpy": "2.4.3",
+    "pandas": "3.0.1",
+    "scipy": "1.17.1",
+    "scikit-learn": "1.8.0",
+    "shap": "0.51.0",
+    "pyarrow": "23.0.1",
+    "joblib": "1.5.3",
+    "xgboost": "3.2.0",
+    "lightgbm": "4.6.0",
+    "PyYAML": "6.0.3"
+  },
+  "shap_source_hashes": {
+    "permutation": "b8d9218df7f9e1e0595ea21ce733dc1c28cce0e6bd44b8ae5dbb6fdf05010295",
+    "masker": "1b3b4f9eec96d8dea9f9c5dce9be24d76ca09b70bf291f409373027feb6822b0"
+  }
+}

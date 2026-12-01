@@ -1,0 +1,110 @@
+dataset_id: tls_year22
+index_path: data/revision_v2/raw/tls_year22_fixed/index.csv
+feature_path: data/revision_v2/raw/tls_year22_fixed/features.parquet
+export_manifest_path: data/revision_v2/raw/tls_year22_fixed/export_manifest.json
+id_col: sample_id
+label_col: label
+period_col: period
+time_col: timestamp
+provider: cesnet-datazoo
+analysis_window_policy:
+  name: post-artifact-m4-m12-v1
+  retained_periods: [M-2022-4, M-2022-5, M-2022-6, M-2022-7, M-2022-8, M-2022-9, M-2022-10, M-2022-11, M-2022-12]
+  excluded_periods: [M-2022-1, M-2022-2, M-2022-3]
+  public_description: nine-month post-artifact analysis window
+label_policy:
+  name: reference-period-fixed-v1
+  reference_period: M-2022-4
+  fixed_classes_manifest: configs/datasets/label_policies/reference_period_fixed_classes.json
+  manifest_key: tls_year22
+  expected_classes: 50
+  expected_periods: [M-2022-4, M-2022-5, M-2022-6, M-2022-7, M-2022-8, M-2022-9, M-2022-10, M-2022-11, M-2022-12]
+timestamp_policy:
+  name: required-flow-start-v1
+  require_non_null: true
+  time_basis: UTC
+  validate_period_boundaries: true
+  period_boundary_tolerance_hours: 24
+  min_unique_dates_per_period: 3
+  min_year: 2022
+  max_year: 2022
+feature_policy:
+  name: cesnet-primary-tls-v1
+  strict_numeric_schema: true
+  include:
+    - BYTES
+    - BYTES_REV
+    - PACKETS
+    - PACKETS_REV
+    - DURATION
+    - PPI_LEN
+    - PPI_ROUNDTRIPS
+    - PPI_DURATION
+    - FLOW_ENDREASON_IDLE
+    - FLOW_ENDREASON_ACTIVE
+    - FLOW_ENDREASON_END
+    - FLOW_ENDREASON_OTHER
+    - FLAG_CWR
+    - FLAG_CWR_REV
+    - FLAG_ECE
+    - FLAG_ECE_REV
+    - FLAG_PSH_REV
+    - FLAG_RST
+    - FLAG_RST_REV
+    - FLAG_FIN
+    - FLAG_FIN_REV
+    - PSIZE_BIN1
+    - PSIZE_BIN2
+    - PSIZE_BIN3
+    - PSIZE_BIN4
+    - PSIZE_BIN5
+    - PSIZE_BIN6
+    - PSIZE_BIN7
+    - PSIZE_BIN8
+    - PSIZE_BIN1_REV
+    - PSIZE_BIN2_REV
+    - PSIZE_BIN3_REV
+    - PSIZE_BIN4_REV
+    - PSIZE_BIN5_REV
+    - PSIZE_BIN6_REV
+    - PSIZE_BIN7_REV
+    - PSIZE_BIN8_REV
+    - IPT_BIN1
+    - IPT_BIN2
+    - IPT_BIN3
+    - IPT_BIN4
+    - IPT_BIN5
+    - IPT_BIN6
+    - IPT_BIN7
+    - IPT_BIN8
+    - IPT_BIN1_REV
+    - IPT_BIN2_REV
+    - IPT_BIN3_REV
+    - IPT_BIN4_REV
+    - IPT_BIN5_REV
+    - IPT_BIN6_REV
+    - IPT_BIN7_REV
+    - IPT_BIN8_REV
+  exclude:
+    - ID
+    - DST_ASN
+    - DST_PORT
+    - PROTOCOL
+cesnet:
+  dataset_id: tls_year22
+  data_root: data/revision_v2/cesnet_cache/tls_year22
+  size: S
+  apps_selection: FIXED
+  use_packet_histograms: true
+  use_tcp_features: true
+  return_other_fields: true
+  export_periods:
+    - M-2022-4
+    - M-2022-5
+    - M-2022-6
+    - M-2022-7
+    - M-2022-8
+    - M-2022-9
+    - M-2022-10
+    - M-2022-11
+    - M-2022-12

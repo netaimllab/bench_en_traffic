@@ -1,0 +1,16 @@
+model_name: random_forest
+scale: false
+fixed_params:
+  n_estimators: 200
+  max_depth: 15
+  min_samples_split: 5
+  min_samples_leaf: 2
+  max_samples: 0.3  # Each tree draws a bootstrap sample of 30% of the training set.
+  class_weight: balanced_subsample
+  n_jobs: 1
+hpo:
+  enabled: false
+  n_trials: 20
+  search_space:
+    n_estimators: {type: int, low: 100, high: 500, step: 100}
+    max_depth: {type: int, low: 5, high: 20}

@@ -1,0 +1,56 @@
+analysis_version: tnsm-r2-v2-diagnostic-neural-r2
+require_resource_telemetry: true
+dataset_config: configs/datasets/tls_year22.yaml
+temporal_protocol_path: configs/experiments/temporal_splits.yaml
+dataset_key: tls
+protocol_ids: [S1_in_time, S2_forward_time, S3_rolling_window]
+variant: CLEAN
+seed_list: [42, 456]
+model_configs: [configs/models/mlp.yaml]
+allowed_config_ids:
+  - S1-TLS-primary
+  - S1-TLS-robustness-a
+  - S2-TLS-short
+  - S3-TLS-CLEAN-w01
+  - S3-TLS-CLEAN-w03
+max_train_samples: 5000
+max_val_samples: 2000
+max_test_samples: 2000
+manifest_role_caps: {train: 5000, val: 2000, test: 2000}
+manifest_min_per_class: 1
+explanation_manifest_n_per_class: 300
+output_root: revision_runs/v2/diagnostic_mlp_ig_tls_r2
+manifest_glob: splits/tls_year22/**/*.csv
+metrics_config: configs/metrics/stability_metrics_v2.yaml
+explain:
+  n_per_class: 2
+  enable_shap: false
+  enable_integrated_gradients: true
+  integrated_gradients_steps: 32
+  integrated_gradients_batch_size: 128
+  integrated_gradients_repeatability_samples: 4
+  shap_skip_models: []
+  shap_n_per_class_override: {}
+  enable_lime: false
+  correct_only_global: true
+  permutation_n_repeats: 1
+  permutation_max_samples: 200
+  background_max_samples: 200
+integrated_gradients_audit:
+  max_mean_completeness_error: 0.02
+  max_single_completeness_error: 0.10
+  max_repeatability_abs_difference: 1.0e-5
+  min_repeatability_samples: 4
+  min_sampled_class_coverage: 1.0
+plots:
+  include_exploratory_lead_lag: false
+pipeline:
+  run_drift: false
+  run_ensemble_diagnostics: false
+  run_sanity: false
+  run_monitor: false
+  run_tables: false
+  run_plots: false
+  run_report: false
+preflight:
+  min_free_gib: 10

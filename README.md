@@ -1,1 +1,42 @@
-# bench_en_traffic
+# Temporal stability of explanations for encrypted traffic classifiers
+
+Reproducibility materials for **Benchmarking the Temporal Stability of Explanations for Encrypted Traffic Classifiers**, by N. Marline Joys Kumari, Lalfakzuala, and Lalhruaizela Chhangte.
+
+The benchmark compares explanations across seeds within a period (S1), across periods for a frozen classifier (S2), and across separately trained rolling windows (S3). It covers 252 core classifier fits on three CESNET datasets. The Random Forest ablation and neural-network study are separate. This repository contains code, experiment configurations and derived numerical data; it does not redistribute network traffic.
+
+## Verify the results without installing dependencies
+
+From this directory, using Python 3.10 or later:
+
+```bash
+python3 scripts/verify.py
+```
+
+The verifier checks SHA-256 hashes and reconstructs the Explanation Drift Index (EDI) from its saved components. It checks the frozen-versus-retrained contrasts, the monitor counts at all five calibration percentiles, and the number of evaluable class comparisons. It reproduces the Population Stability Index (PSI) correlation summaries from run-level correlations. It also checks the per-tree diagnostic ranges and the Integrated Gradients errors at both test and training endpoints. It requires neither network access nor model training.
+
+| Dataset | Classifier fits | Evaluable SHAP class comparisons | Global PI comparisons | S3 minus S2 EDI |
+| --- | ---: | ---: | ---: | ---: |
+| TLS-Year22 | 108 | 5,268 | 72 | +0.07585 |
+| QUICEXT-25 | 96 | 4,253 | 60 | +0.09118 |
+| QUIC22 | 48 | 2,314 | 24 | Not evaluated: no S3 |
+
+The EDI contrasts average classes within run pairs, then pairs within each protocol. They describe the evaluated configurations rather than a causal effect of retraining. The 11,991 measurements are not independent trials. The SHapley Additive exPlanations (SHAP) analysis uses correctly classified flows within each class. Permutation importance (PI) compares global feature rankings using the two rank-based components.
+
+## Rebuild publication tables and figures
+
+```bash
+python3 -m venv .venv-analysis
+source .venv-analysis/bin/activate
+python -m pip install -r environment/requirements-analysis.txt
+python scripts/rebuild.py
+```
+
+The script writes tables, support-sensitivity results, and Figures 1 and 4 through 7 to `build/`. To compile Figures 2 and 3 as well, install `pdflatex` with TikZ, standalone and newtx, then run `python scripts/rebuild.py --diagrams`. Figure 1 illustrates a hypothetical example. Figure 6 uses the same correctly classified flows and fitted input transformations for the feature-shift analysis as for the SHAP analysis. Numerical results should agree at the reported precision; PDF encoding can vary with the rendering software. The [evidence map](docs/EVIDENCE.md) lists the inputs and aggregation method for each table and figure.
+
+## Refit the models
+
+The [full experiment instructions](docs/FULL_RUN.md) describe the Linux environment, source data and hardware needed to train the models. They also explain how to apply the baseline 95th-percentile calibration used in the article. Training is optional if you only need to verify the distributed results.
+
+## Data access and reuse
+
+The source datasets are [CESNET-TLS-Year22](https://doi.org/10.5281/zenodo.10608607), [CESNET-QUICEXT-25](https://doi.org/10.5281/zenodo.17249078), and [CESNET-QUIC22](https://doi.org/10.5281/zenodo.7963302). Obtain them directly from their providers under the applicable terms. This package excludes raw flows, flow-level identifiers, fitted model binaries, and per-flow attribution arrays.

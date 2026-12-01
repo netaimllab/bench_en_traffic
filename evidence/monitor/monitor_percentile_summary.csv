@@ -1,0 +1,16 @@
+dataset_id,percentile,n_models,inference_status,baseline_validation_pairs,baseline_validation_exceedances,baseline_validation_rate,baseline_validation_ci_low,baseline_validation_ci_high,temporal_shift_pairs,temporal_shift_exceedances,temporal_shift_rate,temporal_shift_ci_low,temporal_shift_ci_high,temporal_minus_baseline_rate
+quic22,60.0,4,descriptive_only_shared_endpoint_and_period_dependence,574,199,0.34668989547038326,,,1163,295,0.25365434221840066,,,-0.0930355532519826
+quic22,70.0,4,descriptive_only_shared_endpoint_and_period_dependence,574,144,0.2508710801393728,,,1163,227,0.1951848667239897,,,-0.05568621341538313
+quic22,80.0,4,descriptive_only_shared_endpoint_and_period_dependence,574,112,0.1951219512195122,,,1163,137,0.117798796216681,,,-0.0773231550028312
+quic22,90.0,4,descriptive_only_shared_endpoint_and_period_dependence,574,73,0.12717770034843207,,,1163,83,0.07136715391229578,,,-0.05581054643613628
+quic22,95.0,4,descriptive_only_shared_endpoint_and_period_dependence,574,52,0.09059233449477352,,,1163,39,0.03353396388650043,,,-0.057058370608273096
+quicext25,60.0,4,descriptive_only_shared_endpoint_and_period_dependence,536,222,0.4141791044776119,,,3177,1565,0.49260308467107333,,,0.07842398019346142
+quicext25,70.0,4,descriptive_only_shared_endpoint_and_period_dependence,536,176,0.3283582089552239,,,3177,1315,0.4139124960654706,,,0.08555428711024671
+quicext25,80.0,4,descriptive_only_shared_endpoint_and_period_dependence,536,133,0.24813432835820895,,,3177,982,0.3090966320428077,,,0.060962303684598734
+quicext25,90.0,4,descriptive_only_shared_endpoint_and_period_dependence,536,77,0.14365671641791045,,,3177,517,0.16273213723638652,,,0.019075420818476074
+quicext25,95.0,4,descriptive_only_shared_endpoint_and_period_dependence,536,31,0.05783582089552239,,,3177,218,0.06861819326408561,,,0.01078237236856322
+tls_year22,60.0,4,descriptive_only_shared_endpoint_and_period_dependence,1181,409,0.34631668077900085,,,3502,2128,0.6076527698458024,,,0.26133608906680156
+tls_year22,70.0,4,descriptive_only_shared_endpoint_and_period_dependence,1181,256,0.21676545300592717,,,3502,1827,0.5217018846373501,,,0.3049364316314229
+tls_year22,80.0,4,descriptive_only_shared_endpoint_and_period_dependence,1181,145,0.12277730736663844,,,3502,1522,0.4346087949743004,,,0.31183148760766194
+tls_year22,90.0,4,descriptive_only_shared_endpoint_and_period_dependence,1181,86,0.07281964436917866,,,3502,1015,0.2898343803540834,,,0.21701473598490473
+tls_year22,95.0,4,descriptive_only_shared_endpoint_and_period_dependence,1181,36,0.03048264182895851,,,3502,536,0.15305539691604797,,,0.12257275508708945

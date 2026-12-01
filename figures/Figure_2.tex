@@ -1,0 +1,90 @@
+\documentclass[tikz,border=2pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,newtxmath}
+\usetikzlibrary{shapes.geometric,arrows.meta,positioning,fit,backgrounds,calc}
+\begin{document}
+\setlength{\columnwidth}{252pt}
+\begin{tikzpicture}[
+  dataset/.style={
+    rectangle, rounded corners=3pt, draw=black!70, fill=blue!8,
+    minimum width=1.8cm, minimum height=0.7cm, font=\footnotesize,
+    align=center, line width=0.6pt,
+  },
+  process/.style={
+    rectangle, rounded corners=3pt, draw=black!70, fill=orange!10,
+    minimum width=1.8cm, minimum height=0.7cm, font=\footnotesize,
+    align=center, line width=0.6pt,
+  },
+  model/.style={
+    rectangle, rounded corners=3pt, draw=black!70, fill=green!8,
+    minimum width=1.5cm, minimum height=0.55cm, font=\scriptsize,
+    align=center, line width=0.6pt,
+  },
+  metric/.style={
+    rectangle, rounded corners=3pt, draw=black!70, fill=red!8,
+    minimum width=1.5cm, minimum height=0.55cm, font=\scriptsize,
+    align=center, line width=0.6pt,
+  },
+  output/.style={
+    rectangle, rounded corners=3pt, draw=black!70, fill=purple!10,
+    minimum width=1.8cm, minimum height=0.7cm, font=\footnotesize,
+    align=center, line width=0.6pt,
+  },
+  group/.style={
+    rectangle, rounded corners=5pt, draw=gray!60, dashed,
+    line width=0.5pt, inner sep=6pt,
+  },
+  arrow/.style={
+    -Stealth, thick, draw=black!60,
+  },
+  label/.style={
+    font=\scriptsize\bfseries, text=black!70,
+  },
+]
+\node[dataset] (tls) at (0, 0.8) {TLS-Year22\\{\scriptsize 9 mo., 53 feat.}};
+\node[dataset] (qe)  at (0, 0)   {QUICEXT-25\\{\scriptsize 12 mo., 43 feat.}};
+\node[dataset] (q22) at (0,-0.8) {QUIC22\\{\scriptsize 4 wk., 43 feat.}};
+\begin{scope}[on background layer]
+  \node[group, fit=(tls)(qe)(q22), label={[label]above:Datasets}] (dg) {};
+\end{scope}
+\node[process] (s1) at (3.2, 0.8) {S1: In-Time\\{\scriptsize Baseline}};
+\node[process] (s2) at (3.2, 0)   {S2: Frozen-Model\\{\scriptsize Forward}};
+\node[process] (s3) at (3.2,-0.8) {S3: Adaptive\\{\scriptsize Retraining}};
+\begin{scope}[on background layer]
+  \node[group, fit=(s1)(s2)(s3), label={[label]above:Temporal Protocols}] (pg) {};
+\end{scope}
+\node[model] (xgb) at (6, 1.0)  {XGBoost};
+\node[model] (lgb) at (6, 0.35) {LightGBM};
+\node[model] (rf)  at (6,-0.35) {Random Forest};
+\node[model] (lr)  at (6,-1.0)  {Logistic Reg.};
+\begin{scope}[on background layer]
+  \node[group, fit=(xgb)(lgb)(rf)(lr), label={[label]above:Models}] (mg) {};
+\end{scope}
+\node[process] (shap) at (8.5, 0.4)  {SHAP\\{\scriptsize S1/S2/S3}};
+\node[process] (pi)   at (8.5,-0.4)  {Perm.\ Imp.\\{\scriptsize S1/S3}};
+\begin{scope}[on background layer]
+  \node[group, fit=(shap)(pi), label={[label]above:Explainers}] (eg) {};
+\end{scope}
+\node[metric] (tko)  at (11, 1.1)  {TKO@$k$};
+\node[metric] (rho)  at (11, 0.5)  {Spearman $\rho$};
+\node[metric] (sign) at (11,-0.1)  {Sign Stab.};
+\node[metric] (w1)   at (11,-0.7)  {$W_1$ shift};
+\node[metric] (edi)  at (11,-1.3)  {EDI (composite)};
+\begin{scope}[on background layer]
+  \node[group, fit=(tko)(rho)(sign)(w1)(edi), label={[label]above:Stability Metrics}] (smg) {};
+\end{scope}
+\node[output] (stats)  at (14, 0.4)  {Descriptive\\Comparisons};
+\node[output] (recom)  at (14,-0.4)  {Monitor\\Assessment};
+\begin{scope}[on background layer]
+  \node[group, fit=(stats)(recom), label={[label]above:Outputs}] (og) {};
+\end{scope}
+\draw[arrow] (dg.east) -- (pg.west);
+\draw[arrow] (pg.east) -- (mg.west);
+\draw[arrow] (mg.east) -- (eg.west);
+\draw[arrow] (eg.east) -- (smg.west);
+\draw[arrow] (smg.east) -- (og.west);
+\node[font=\footnotesize, text=black, anchor=north] at (7, -2.0) {
+  Core: 252 classifier runs, 11{,}991 stability rows; auxiliary: 75 RF-ablation and 24 MLP/IG runs
+};
+\end{tikzpicture}
+\end{document}

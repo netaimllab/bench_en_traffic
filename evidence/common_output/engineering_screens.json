@@ -1,0 +1,74 @@
+[
+  {
+    "model": "xgboost",
+    "median_rho_4_to_16": 0.9881942014339493,
+    "fraction_tko_at_least_0_9": 0.7083333333333334,
+    "maximum_aggregate_budget_change": 0.03895385532711704,
+    "aggregate_seed_range_at_16": 0.04137183960445834,
+    "complete_evidence": true,
+    "median_rho_at_least_0_98": true,
+    "tko_fraction_at_least_0_95": false,
+    "max_budget_change_at_most_0_01": false,
+    "seed_range_at_most_0_02": false,
+    "all_engineering_checks_pass": false,
+    "failed_checks": [
+      "tko_fraction_at_least_0_95",
+      "max_budget_change_at_most_0_01",
+      "seed_range_at_most_0_02"
+    ]
+  },
+  {
+    "model": "lightgbm",
+    "median_rho_4_to_16": 0.9818065517896121,
+    "fraction_tko_at_least_0_9": 0.7916666666666666,
+    "maximum_aggregate_budget_change": 0.03856957973358846,
+    "aggregate_seed_range_at_16": 0.06374469632809102,
+    "complete_evidence": true,
+    "median_rho_at_least_0_98": true,
+    "tko_fraction_at_least_0_95": false,
+    "max_budget_change_at_most_0_01": false,
+    "seed_range_at_most_0_02": false,
+    "all_engineering_checks_pass": false,
+    "failed_checks": [
+      "tko_fraction_at_least_0_95",
+      "max_budget_change_at_most_0_01",
+      "seed_range_at_most_0_02"
+    ]
+  },
+  {
+    "model": "random_forest",
+    "median_rho_4_to_16": 0.9907415093658642,
+    "fraction_tko_at_least_0_9": 0.875,
+    "maximum_aggregate_budget_change": 0.026256981674641466,
+    "aggregate_seed_range_at_16": 0.012007826548318223,
+    "complete_evidence": true,
+    "median_rho_at_least_0_98": true,
+    "tko_fraction_at_least_0_95": false,
+    "max_budget_change_at_most_0_01": false,
+    "seed_range_at_most_0_02": true,
+    "all_engineering_checks_pass": false,
+    "failed_checks": [
+      "tko_fraction_at_least_0_95",
+      "max_budget_change_at_most_0_01"
+    ]
+  },
+  {
+    "model": "logistic_regression",
+    "median_rho_4_to_16": 0.9714805825242718,
+    "fraction_tko_at_least_0_9": 0.4583333333333333,
+    "maximum_aggregate_budget_change": 0.034276981391751005,
+    "aggregate_seed_range_at_16": 0.05698239107041503,
+    "complete_evidence": true,
+    "median_rho_at_least_0_98": false,
+    "tko_fraction_at_least_0_95": false,
+    "max_budget_change_at_most_0_01": false,
+    "seed_range_at_most_0_02": false,
+    "all_engineering_checks_pass": false,
+    "failed_checks": [
+      "median_rho_at_least_0_98",
+      "tko_fraction_at_least_0_95",
+      "max_budget_change_at_most_0_01",
+      "seed_range_at_most_0_02"
+    ]
+  }
+]

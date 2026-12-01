@@ -1,0 +1,66 @@
+analysis_version: tnsm-r2-v2
+require_resource_telemetry: true
+dataset_config: configs/datasets/quic22.yaml
+temporal_protocol_path: configs/experiments/temporal_splits.yaml
+dataset_key: quic
+protocol_ids: [S1_in_time, S2_forward_time]
+variant: FULL
+seed_list: [42, 456, 2026]
+model_configs:
+  - configs/models/xgboost.yaml
+  - configs/models/lightgbm.yaml
+  - configs/models/random_forest.yaml
+  - configs/models/revision_v2/logistic_regression.yaml
+allowed_config_ids:
+  - S1-QUIC-primary
+  - S1-QUIC-robustness
+  - S2-QUIC-1wk
+  - S2-QUIC-2wk
+max_train_samples: 200000
+max_val_samples: 50000
+max_test_samples: 50000
+manifest_role_caps: {train: 200000, val: 50000, test: 50000}
+manifest_min_per_class: 1
+explanation_manifest_n_per_class: 300
+temporal_boundary_policy: purge_overlaps
+temporal_boundary_max_overlap_seconds: 300
+output_root: revision_runs/v2/quic22
+manifest_glob: splits/quic22/**/*.csv
+metrics_config: configs/metrics/stability_metrics_v2.yaml
+explain:
+  n_per_class: 50
+  enable_shap: true
+  shap_skip_models: []
+  shap_n_per_class_override: {}
+  enable_lime: false
+  correct_only_global: true
+  permutation_n_repeats: 2
+  permutation_max_samples: 2000
+  background_max_samples: 5000
+drift:
+  max_samples_per_role: 200000
+  class_min_samples: 100
+  class_max_samples_per_role: 5000
+sanity:
+  representative_config_ids:
+    - S1-QUIC-primary
+    - S2-QUIC-2wk
+  seed_list: [42, 456]
+  max_runs: 16
+  train_max_samples: 100000
+  eval_n_per_class: 100
+  n_repeats: 3
+  require_complete_coverage: true
+plots:
+  include_exploratory_lead_lag: false
+monitor:
+  calibration_config_ids: [S1-QUIC-primary]
+  validation_config_ids: [S1-QUIC-robustness]
+  evaluation_config_ids: [S2-QUIC-1wk, S2-QUIC-2wk]
+  percentiles: [60, 70, 80, 90, 95]
+pipeline:
+  run_tables: false
+  run_plots: false
+  run_report: false
+preflight:
+  min_free_gib: 20

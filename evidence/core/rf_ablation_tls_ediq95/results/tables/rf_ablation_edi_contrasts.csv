@@ -1,0 +1,13 @@
+baseline_model_id,variant_model_id,protocol_id,n_class_rows,n_run_pair_clusters,mean_delta_edi_variant_minus_baseline,delta_edi_ci_low,delta_edi_ci_high,direction,evidence_consistent_with_baseline_advantage
+rf_baseline,rf_400_trees,S1_in_time,150,3,-0.004730965129844402,-0.005710737283311808,-0.0030651279789854356,positive means variant is less stable,False
+rf_baseline,rf_400_trees,S2_forward_time,150,3,0.00045002311129132156,-0.0018479279858618699,0.002054240717400978,positive means variant is less stable,False
+rf_baseline,rf_400_trees,S3_rolling_window,444,9,-0.003441439358095067,-0.004499370904694511,-0.002247740190213669,positive means variant is less stable,False
+rf_baseline,rf_full_bootstrap_sample,S1_in_time,150,3,0.004330533475529971,0.0005242887045751212,0.008307171180964478,positive means variant is less stable,True
+rf_baseline,rf_full_bootstrap_sample,S2_forward_time,150,3,-0.0014019336189711718,-0.00324047711558927,-0.0003646636621325156,positive means variant is less stable,False
+rf_baseline,rf_full_bootstrap_sample,S3_rolling_window,444,9,-0.00221857890800421,-0.005067932335684308,0.0003115014405724224,positive means variant is less stable,False
+rf_baseline,rf_no_row_bagging,S1_in_time,150,3,0.0008031572874130436,-0.0009533005364415359,0.0020430762435901303,positive means variant is less stable,False
+rf_baseline,rf_no_row_bagging,S2_forward_time,150,3,-0.003075507932143155,-0.010398329112851797,0.001832973301745456,positive means variant is less stable,False
+rf_baseline,rf_no_row_bagging,S3_rolling_window,444,9,-0.00523689591823763,-0.008168305030531233,-0.0026459155668547077,positive means variant is less stable,False
+rf_baseline,rf_shallow_depth8,S1_in_time,150,3,0.009442512556278912,0.0034472514938919683,0.016164440129275037,positive means variant is less stable,True
+rf_baseline,rf_shallow_depth8,S2_forward_time,150,3,-0.0018612090062877559,-0.005762611137404597,0.0010686888796266809,positive means variant is less stable,False
+rf_baseline,rf_shallow_depth8,S3_rolling_window,444,9,0.008562713914712685,0.005031929223666936,0.011633250723714517,positive means variant is less stable,True

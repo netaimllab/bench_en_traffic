@@ -1,0 +1,10 @@
+model_name: logistic_regression
+model_id: logistic_regression
+scale: true
+fixed_params:
+  C: 1.0
+  solver: lbfgs
+  max_iter: 2000
+  multi_class: multinomial
+  use_calibration: false
+hpo: {enabled: false}

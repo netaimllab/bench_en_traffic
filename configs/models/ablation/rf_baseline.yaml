@@ -1,0 +1,13 @@
+model_name: random_forest
+model_id: rf_baseline
+scale: false
+fixed_params:
+  n_estimators: 200
+  max_depth: 15
+  min_samples_split: 5
+  min_samples_leaf: 2
+  bootstrap: true
+  max_samples: 0.3
+  class_weight: balanced_subsample
+  n_jobs: 1
+hpo: {enabled: false}

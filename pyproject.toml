@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "netxai-etc"
+version = "0.1.0"
+description = "Temporal explanation stability benchmark for encrypted traffic classification"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.24",
+    "pandas>=2.0",
+    "scipy>=1.11",
+    "scikit-learn>=1.3",
+    "pyyaml>=6.0",
+    "joblib>=1.3",
+    "statsmodels>=0.14",
+    "xgboost>=2.0",
+    "lightgbm>=4.0",
+    "shap>=0.43",
+    "lime>=0.2",
+    "optuna>=3.4",
+    "pyarrow>=14.0",
+    "tabulate>=0.9",
+    "matplotlib>=3.7",
+    "seaborn>=0.13",
+    "tqdm>=4.65",
+    "cesnet-datazoo>=0.2.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

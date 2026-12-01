@@ -1,0 +1,5 @@
+name: lime
+enabled: false
+n_per_class: 100
+num_samples: 5000
+n_seeds_stochasticity: 5

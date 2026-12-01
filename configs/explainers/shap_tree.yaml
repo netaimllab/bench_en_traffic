@@ -1,0 +1,4 @@
+name: shap_tree
+enabled: true
+n_per_class: 300
+feature_perturbation: tree_path_dependent

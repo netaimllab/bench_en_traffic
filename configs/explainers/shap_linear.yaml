@@ -1,0 +1,3 @@
+name: shap_linear
+enabled: true
+n_per_class: 300

@@ -1,0 +1,13 @@
+model_name: logistic_regression
+scale: true
+fixed_params:
+  C: 1.0
+  solver: lbfgs
+  max_iter: 2000
+  multi_class: multinomial
+hpo:
+  enabled: false
+  n_trials: 20
+  search_space:
+    C: {type: float, low: 0.0001, high: 100.0, log: true}
+    penalty: {type: categorical, choices: [l1, l2]}

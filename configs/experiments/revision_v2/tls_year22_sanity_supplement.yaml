@@ -1,0 +1,31 @@
+analysis_version: tnsm-r2-v2-sanity-supplement
+dataset_config: configs/datasets/tls_year22.yaml
+protocol_ids: [S1_in_time, S2_forward_time, S3_rolling_window]
+seed_list: [42, 456, 2026]
+model_configs:
+  - configs/models/xgboost.yaml
+  - configs/models/lightgbm.yaml
+  - configs/models/random_forest.yaml
+  - configs/models/revision_v2/logistic_regression.yaml
+allowed_config_ids:
+  - S1-TLS-primary
+  - S2-TLS-long
+  - S3-TLS-CLEAN-w01
+output_root: revision_runs/v2/tls_year22_sanity_supplement
+
+sanity:
+  source_output_root: revision_runs/v2/tls_year22
+  resume_from_path: revision_runs/v2/tls_year22/results/tables/sanity_checks.csv
+  representative_config_ids:
+    - S1-TLS-primary
+    - S2-TLS-long
+    - S3-TLS-CLEAN-w01
+  max_runs: 36
+  train_max_samples: 100000
+  eval_n_per_class: 100
+  n_repeats: 3
+  resume: true
+  require_complete_coverage: true
+
+pipeline:
+  run_sanity: true

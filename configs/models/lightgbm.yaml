@@ -1,0 +1,16 @@
+model_name: lightgbm
+scale: false
+fixed_params:
+  n_estimators: 500
+  learning_rate: 0.01
+  num_leaves: 64
+  max_depth: -1
+  min_child_samples: 20
+  objective: multiclass
+  n_jobs: 1
+hpo:
+  enabled: false
+  n_trials: 20
+  search_space:
+    num_leaves: {type: int, low: 31, high: 128}
+    learning_rate: {type: float, low: 0.005, high: 0.05, log: true}

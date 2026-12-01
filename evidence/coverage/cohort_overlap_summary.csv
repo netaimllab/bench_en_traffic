@@ -1,0 +1,7 @@
+dataset_id,role,model_endpoints,endpoints_with_outside_samples,outside_fraction_min,outside_fraction_median,outside_fraction_max
+quic22,test,48,48,0.802652733119,0.901,0.9808
+quic22,train,24,24,0.888,0.8952,0.8956
+quicext25,test,96,96,0.860749185668,0.9644,0.9776
+quicext25,train,36,36,0.8808,0.8816,0.888
+tls_year22,test,108,108,0.785405071119,0.949217956531,0.9674
+tls_year22,train,36,36,0.8724,0.8868,0.8982

@@ -1,0 +1,20 @@
+tko_k_values: [5, 10, 20, 30]
+primary_tko_k: 10
+edi:
+  weights: [0.25, 0.25, 0.25, 0.25]
+  # Default scales for configurations that omit metrics_config. The benchmark
+  # experiments specify their own metrics file, including the S1-primary
+  # scales used for the reported results.
+  w1_ref95_frozen: null
+  w1_ref95_frozen_by_dataset:
+    tls_year22:  0.328187
+    quicext25:   0.595491
+    quic22:      0.255581
+  w1_reference_manifest_ids:
+    - S1-TLS-primary
+    - S2-TLS-short
+  sign_eps: 1.0e-6
+stats:
+  n_bootstrap: 1000
+  paired_min_n: 20
+  correction: holm_bonferroni

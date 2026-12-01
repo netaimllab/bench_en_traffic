@@ -1,0 +1,88 @@
+dataset_id: quic22
+index_path: data/revision_v2/raw/quic22_fixed/index.csv
+feature_path: data/revision_v2/raw/quic22_fixed/features.parquet
+export_manifest_path: data/revision_v2/raw/quic22_fixed/export_manifest.json
+id_col: sample_id
+label_col: label
+period_col: period
+time_col: timestamp
+provider: cesnet-datazoo
+label_policy:
+  name: reference-period-fixed-v1
+  reference_period: W-2022-44
+  fixed_classes_manifest: configs/datasets/label_policies/reference_period_fixed_classes.json
+  manifest_key: quic22
+  expected_classes: 50
+  expected_periods: [W-2022-44, W-2022-45, W-2022-46, W-2022-47]
+timestamp_policy:
+  name: required-flow-start-v1
+  require_non_null: true
+  time_basis: UTC
+  validate_period_boundaries: true
+  period_boundary_tolerance_hours: 24
+  min_unique_dates_per_period: 3
+  min_year: 2022
+  max_year: 2022
+feature_policy:
+  name: cesnet-primary-quic-v1
+  strict_numeric_schema: true
+  include:
+    - BYTES
+    - BYTES_REV
+    - PACKETS
+    - PACKETS_REV
+    - DURATION
+    - PPI_LEN
+    - PPI_ROUNDTRIPS
+    - PPI_DURATION
+    - FLOW_ENDREASON_IDLE
+    - FLOW_ENDREASON_ACTIVE
+    - FLOW_ENDREASON_OTHER
+    - PSIZE_BIN1
+    - PSIZE_BIN2
+    - PSIZE_BIN3
+    - PSIZE_BIN4
+    - PSIZE_BIN5
+    - PSIZE_BIN6
+    - PSIZE_BIN7
+    - PSIZE_BIN8
+    - PSIZE_BIN1_REV
+    - PSIZE_BIN2_REV
+    - PSIZE_BIN3_REV
+    - PSIZE_BIN4_REV
+    - PSIZE_BIN5_REV
+    - PSIZE_BIN6_REV
+    - PSIZE_BIN7_REV
+    - PSIZE_BIN8_REV
+    - IPT_BIN1
+    - IPT_BIN2
+    - IPT_BIN3
+    - IPT_BIN4
+    - IPT_BIN5
+    - IPT_BIN6
+    - IPT_BIN7
+    - IPT_BIN8
+    - IPT_BIN1_REV
+    - IPT_BIN2_REV
+    - IPT_BIN3_REV
+    - IPT_BIN4_REV
+    - IPT_BIN5_REV
+    - IPT_BIN6_REV
+    - IPT_BIN7_REV
+    - IPT_BIN8_REV
+  exclude:
+    - ID
+    - DST_ASN
+    - SRC_PORT
+    - DST_PORT
+    - PROTOCOL
+    - QUIC_VERSION
+cesnet:
+  dataset_id: quic22
+  data_root: data/revision_v2/cesnet_cache/quic22
+  size: XS
+  apps_selection: FIXED
+  use_packet_histograms: true
+  use_tcp_features: false
+  return_other_fields: true
+  export_periods: [W-2022-44, W-2022-45, W-2022-46, W-2022-47]

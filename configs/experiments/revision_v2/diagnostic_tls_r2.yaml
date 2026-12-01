@@ -1,0 +1,85 @@
+analysis_version: tnsm-r2-v2-diagnostic-tree-r2
+require_resource_telemetry: true
+dataset_config: configs/datasets/tls_year22.yaml
+temporal_protocol_path: configs/experiments/temporal_splits.yaml
+dataset_key: tls
+protocol_ids: [S1_in_time, S2_forward_time, S3_rolling_window]
+variant: CLEAN
+seed_list: [42, 456]
+model_configs:
+  - configs/models/xgboost.yaml
+  - configs/models/random_forest.yaml
+allowed_config_ids:
+  - S1-TLS-primary
+  - S1-TLS-robustness-a
+  - S2-TLS-short
+  - S3-TLS-CLEAN-w01
+  - S3-TLS-CLEAN-w03
+max_train_samples: 20000
+max_val_samples: 5000
+max_test_samples: 50000
+manifest_role_caps: {train: 20000, val: 5000, test: 50000}
+explanation_manifest_n_per_class: 300
+output_root: revision_runs/v2/diagnostic_tls_r2
+manifest_glob: splits/tls_year22/**/*.csv
+metrics_config: configs/metrics/stability_metrics_v2.yaml
+explain:
+  n_per_class: 50
+  enable_shap: true
+  enable_integrated_gradients: false
+  shap_skip_models: []
+  shap_n_per_class_override: {}
+  enable_lime: false
+  correct_only_global: true
+  permutation_n_repeats: 2
+  permutation_max_samples: 500
+  background_max_samples: 500
+shap_budget_analysis:
+  enabled: true
+  budgets: [2500, 5000, 10000]
+  repeats: 3
+  batch_size: 1000
+  top_k: 10
+  sign_eps: 1.0e-6
+  min_class_coverage: 0.90
+  min_median_tko: 0.80
+  min_median_spearman: 0.95
+  max_median_relative_l1: 0.10
+  max_median_sampling_edi: 0.05
+  cases:
+    - case_id: rf_s1_primary
+      config_id: S1-TLS-primary
+      model_name: random_forest
+      seed: 42
+      role: test
+    - case_id: xgb_s3_w03
+      config_id: S3-TLS-CLEAN-w03
+      model_name: xgboost
+      seed: 42
+      role: test
+drift:
+  max_samples_per_role: 5000
+  class_min_samples: 20
+  class_max_samples_per_role: 100
+sanity:
+  max_runs: 4
+  train_max_samples: 5000
+  eval_n_per_class: 5
+  n_repeats: 2
+monitor:
+  calibration_config_ids: [S1-TLS-primary]
+  validation_config_ids: [S1-TLS-robustness-a]
+  evaluation_config_ids:
+    - S2-TLS-short
+    - S3-TLS-CLEAN-w01
+    - S3-TLS-CLEAN-w03
+  percentiles: [60, 80, 95]
+plots:
+  include_exploratory_lead_lag: false
+pipeline:
+  run_shap_budget_analysis: true
+  run_tables: false
+  run_plots: false
+  run_report: false
+preflight:
+  min_free_gib: 10

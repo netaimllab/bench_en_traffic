@@ -1,0 +1,21 @@
+\documentclass[tikz,border=2pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,newtxmath}
+\usetikzlibrary{shapes.geometric,arrows.meta,positioning,fit,backgrounds,calc}
+\begin{document}
+\setlength{\columnwidth}{252pt}
+\begin{tikzpicture}[
+    node distance=4mm,
+    box/.style={rectangle, rounded corners=2pt, draw=black!65, fill=blue!5,
+      text width=0.88\columnwidth, align=center, font=\footnotesize, inner sep=4pt},
+    arrow/.style={-{Latex[length=2mm]}, line width=0.6pt}
+  ]
+    \node[box] (cal) {S1-primary calibration rows $\rightarrow$ per-model percentile threshold $\tau$};
+    \node[box, below=of cal] (val) {Disjoint S1 robustness rows $\rightarrow$ baseline-validation exceedance burden};
+    \node[box, below=of val] (temp) {S2/S3 class-window rows $\rightarrow$ temporal-shift exceedance burden};
+    \node[box, below=of temp] (review) {Threshold exceedance $\rightarrow$ operator review, not an incident label};
+    \draw[arrow] (cal) -- (val);
+    \draw[arrow] (val) -- (temp);
+    \draw[arrow] (temp) -- (review);
+  \end{tikzpicture}
+\end{document}

@@ -1,0 +1,40 @@
+tko_k_values: [5, 10, 20, 30]
+primary_tko_k: 10
+
+edi:
+  # Weight order: TKO, Spearman, sign stability, normalized Wasserstein-1.
+  weights: [0.25, 0.25, 0.25, 0.25]
+  # Dataset-specific scales are the 95th percentiles of W1 over the declared
+  # S1-primary cross-seed calibration rows; S2 and S3 are excluded.
+  # The common denominator within a dataset does not align model output units
+  # or correct-class support across models.
+  w1_reference_quantile: 0.95
+  w1_ref95_frozen: null
+  w1_ref95_frozen_by_dataset:
+    tls_year22: 0.32218561881163754
+    quicext25: 0.8084240467634816
+    quic22: 0.5633428051878687
+  w1_reference_config_ids_by_dataset:
+    tls_year22: [S1-TLS-primary]
+    quicext25: [S1-QE-primary]
+    quic22: [S1-QUIC-primary]
+  require_reference_match: true
+  sign_eps: 1.0e-6
+
+stats:
+  n_bootstrap: 1000
+  model_comparison_min_configuration_pairs: 4
+  model_comparison_permutations: 5000
+  model_comparison_exact_max_pairs: 16
+  correction: holm_bonferroni
+
+# Controls alter only W1 normalization; all other EDI components and weights
+# remain fixed. q95_clip is explicitly tied to the primary frozen scale so the
+# sensitivity reference row exactly reproduces the reported primary EDI.
+edi_normalization_configs:
+  q90_clip: {method: quantile_clip, quantile: 0.90}
+  q95_clip: {method: quantile_clip, quantile: 0.95, use_primary_reference: true}
+  q99_clip: {method: quantile_clip, quantile: 0.99}
+  calibration_minmax: {method: minmax_clip}
+  calibration_ecdf: {method: reference_ecdf}
+  without_w1: {method: omit_w1}

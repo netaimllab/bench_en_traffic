@@ -1,0 +1,537 @@
+# Calendar-period catalog. Each experiment selects its protocols, configuration
+# identifiers and seeds. TLS-Year22 uses April through December 2022, after the
+# week-10 exporter change. QUIC22 uses S1 and S2 only.
+global:
+  # The split audit logs counts below this threshold. A class remains eligible
+  # for SHAP comparison if both sampled endpoints have a correct prediction.
+  min_samples_per_class: 200
+  rare_class_policy:
+    log_to: "results/data_exclusion_log.csv"
+  disappearing_class_policy:
+    log_to: "results/class_temporal_map.csv"
+
+week10_artifact:
+  description: "The TLS flow exporter changed in week 10 of 2022."
+  strategy:
+    variants:
+      - variant_id: "FULL"
+        excluded_periods: []
+      - variant_id: "CLEAN"
+        excluded_periods: ["M-2022-1", "M-2022-2", "M-2022-3"]
+        first_usable_month: "M-2022-4"
+
+S1_in_time:
+  split_ratios:
+    train: 0.60
+    val:   0.20
+    test:  0.20
+  # Stratification is a fallback for periods with fewer than three distinct dates.
+  fallback_stratify_by: "class_label"
+  flow_isolation: true
+
+  tls:
+    configurations:
+      - config_id: "S1-TLS-primary"
+        period: "M-2022-6"
+        roles:
+          train: {source: "M-2022-6", method: "chronological_date_block", fraction: 0.60}
+          val:   {source: "M-2022-6", method: "chronological_date_block", fraction: 0.20}
+          test:  {source: "M-2022-6", method: "chronological_date_block", fraction: 0.20}
+        crosses_week10: false
+
+      - config_id: "S1-TLS-robustness-a"
+        period: "M-2022-4"
+        roles:
+          train: {source: "M-2022-4", method: "chronological_date_block", fraction: 0.60}
+          val:   {source: "M-2022-4", method: "chronological_date_block", fraction: 0.20}
+          test:  {source: "M-2022-4", method: "chronological_date_block", fraction: 0.20}
+        crosses_week10: false
+
+      - config_id: "S1-TLS-robustness-b"
+        period: "M-2022-9"
+        roles:
+          train: {source: "M-2022-9", method: "chronological_date_block", fraction: 0.60}
+          val:   {source: "M-2022-9", method: "chronological_date_block", fraction: 0.20}
+          test:  {source: "M-2022-9", method: "chronological_date_block", fraction: 0.20}
+        crosses_week10: false
+
+    total_configurations: 3
+
+  quic:
+    configurations:
+      - config_id: "S1-QUIC-primary"
+        period: "W-2022-45"
+        roles:
+          train: {source: "W-2022-45", method: "chronological_date_block", fraction: 0.60}
+          val:   {source: "W-2022-45", method: "chronological_date_block", fraction: 0.20}
+          test:  {source: "W-2022-45", method: "chronological_date_block", fraction: 0.20}
+        crosses_week10: false
+
+      - config_id: "S1-QUIC-robustness"
+        period: "W-2022-46"
+        roles:
+          train: {source: "W-2022-46", method: "chronological_date_block", fraction: 0.60}
+          val:   {source: "W-2022-46", method: "chronological_date_block", fraction: 0.20}
+          test:  {source: "W-2022-46", method: "chronological_date_block", fraction: 0.20}
+        crosses_week10: false
+
+    total_configurations: 2
+
+  quicext:
+    configurations:
+      - config_id: "S1-QE-primary"
+        period: "M-2025-1"
+        roles:
+          train: {source: "M-2025-1", method: "chronological_date_block", fraction: 0.60}
+          val:   {source: "M-2025-1", method: "chronological_date_block", fraction: 0.20}
+          test:  {source: "M-2025-1", method: "chronological_date_block", fraction: 0.20}
+        crosses_week10: false
+
+      - config_id: "S1-QE-robustness-a"
+        period: "M-2024-9"
+        roles:
+          train: {source: "M-2024-9", method: "chronological_date_block", fraction: 0.60}
+          val:   {source: "M-2024-9", method: "chronological_date_block", fraction: 0.20}
+          test:  {source: "M-2024-9", method: "chronological_date_block", fraction: 0.20}
+        crosses_week10: false
+
+    total_configurations: 2
+
+S2_forward_time:
+  mode: "M1_frozen"
+
+  tls:
+    configurations:
+      - config_id: "S2-TLS-short"
+        gap_category: "short"
+        train_periods: ["M-2022-6"]
+        val_period: "M-2022-7"
+        test_period: "M-2022-8"
+        crosses_week10: false
+
+      - config_id: "S2-TLS-medium"
+        gap_category: "medium"
+        train_periods: ["M-2022-4"]
+        val_period: "M-2022-5"
+        test_period: "M-2022-7"
+        crosses_week10: false
+
+      - config_id: "S2-TLS-long"
+        gap_category: "long"
+        train_periods: ["M-2022-4"]
+        val_period: "M-2022-5"
+        test_period: "M-2022-10"
+        crosses_week10: false
+
+      - config_id: "S2-TLS-across-w10"
+        gap_category: "artifact_boundary"
+        train_periods: ["M-2022-2"]
+        val_period: "M-2022-3"
+        test_period: "M-2022-5"
+        crosses_week10: true
+      - config_id: "S2-TLS-maximum"
+        gap_category: "maximum"
+        train_periods: ["M-2022-4"]
+        val_period: "M-2022-5"
+        test_period: "M-2022-12"
+        crosses_week10: false
+
+    total_configurations: 5
+
+  quic:
+    configurations:
+      - config_id: "S2-QUIC-1wk"
+        gap_category: "short"
+        train_periods: ["W-2022-44"]
+        val_period: "W-2022-45"
+        test_period: "W-2022-46"
+        crosses_week10: false
+
+      - config_id: "S2-QUIC-2wk"
+        gap_category: "medium"
+        train_periods: ["W-2022-44"]
+        val_period: "W-2022-45"
+        test_period: "W-2022-47"
+        crosses_week10: false
+
+    total_configurations: 2
+
+  quicext:
+    configurations:
+      - config_id: "S2-QE-short"
+        gap_category: "short"
+        train_periods: ["M-2024-9"]
+        val_period: "M-2024-10"
+        test_period: "M-2024-11"
+        crosses_week10: false
+
+      - config_id: "S2-QE-medium"
+        gap_category: "medium"
+        train_periods: ["M-2024-9"]
+        val_period: "M-2024-10"
+        test_period: "M-2025-1"
+        crosses_week10: false
+
+      - config_id: "S2-QE-long"
+        gap_category: "long"
+        train_periods: ["M-2024-9"]
+        val_period: "M-2024-10"
+        test_period: "M-2025-4"
+        crosses_week10: false
+
+    total_configurations: 3
+
+S3_rolling_window:
+  mode: "M2_adaptive"
+
+  tls:
+    full:
+      window_size_months: 3
+      step_size_months: 1
+      configurations:
+        - config_id: "S3-TLS-FULL-w01"
+          train_periods: ["M-2022-1", "M-2022-2", "M-2022-3"]
+          val_period: "M-2022-4"
+          test_period: "M-2022-5"
+          crosses_week10: true
+        - config_id: "S3-TLS-FULL-w02"
+          train_periods: ["M-2022-2", "M-2022-3", "M-2022-4"]
+          val_period: "M-2022-5"
+          test_period: "M-2022-6"
+          crosses_week10: true
+        - config_id: "S3-TLS-FULL-w03"
+          train_periods: ["M-2022-3", "M-2022-4", "M-2022-5"]
+          val_period: "M-2022-6"
+          test_period: "M-2022-7"
+          crosses_week10: true
+        - config_id: "S3-TLS-FULL-w04"
+          train_periods: ["M-2022-4", "M-2022-5", "M-2022-6"]
+          val_period: "M-2022-7"
+          test_period: "M-2022-8"
+          crosses_week10: false
+
+        - config_id: "S3-TLS-FULL-w05"
+          train_periods: ["M-2022-5", "M-2022-6", "M-2022-7"]
+          val_period: "M-2022-8"
+          test_period: "M-2022-9"
+          crosses_week10: false
+
+        - config_id: "S3-TLS-FULL-w06"
+          train_periods: ["M-2022-6", "M-2022-7", "M-2022-8"]
+          val_period: "M-2022-9"
+          test_period: "M-2022-10"
+          crosses_week10: false
+
+        - config_id: "S3-TLS-FULL-w07"
+          train_periods: ["M-2022-7", "M-2022-8", "M-2022-9"]
+          val_period: "M-2022-10"
+          test_period: "M-2022-11"
+          crosses_week10: false
+
+        - config_id: "S3-TLS-FULL-w08"
+          train_periods: ["M-2022-8", "M-2022-9", "M-2022-10"]
+          val_period: "M-2022-11"
+          test_period: "M-2022-12"
+          crosses_week10: false
+
+      total_windows: 8
+      windows_crossing_week10: 3
+
+    clean:
+      window_size_months: 3
+      step_size_months: 1
+      first_usable_month: "M-2022-4"
+      configurations:
+        - config_id: "S3-TLS-CLEAN-w01"
+          train_periods: ["M-2022-4", "M-2022-5", "M-2022-6"]
+          val_period: "M-2022-7"
+          test_period: "M-2022-8"
+          crosses_week10: false
+
+        - config_id: "S3-TLS-CLEAN-w02"
+          train_periods: ["M-2022-5", "M-2022-6", "M-2022-7"]
+          val_period: "M-2022-8"
+          test_period: "M-2022-9"
+          crosses_week10: false
+
+        - config_id: "S3-TLS-CLEAN-w03"
+          train_periods: ["M-2022-6", "M-2022-7", "M-2022-8"]
+          val_period: "M-2022-9"
+          test_period: "M-2022-10"
+          crosses_week10: false
+
+        - config_id: "S3-TLS-CLEAN-w04"
+          train_periods: ["M-2022-7", "M-2022-8", "M-2022-9"]
+          val_period: "M-2022-10"
+          test_period: "M-2022-11"
+          crosses_week10: false
+
+        - config_id: "S3-TLS-CLEAN-w05"
+          train_periods: ["M-2022-8", "M-2022-9", "M-2022-10"]
+          val_period: "M-2022-11"
+          test_period: "M-2022-12"
+          crosses_week10: false
+
+      total_windows: 5
+
+  quic:
+    window_size_weeks: 1
+    step_size_weeks: 1
+    configurations:
+      - config_id: "S3-QUIC-w01"
+        train_periods: ["W-2022-44"]
+        val_period: "W-2022-45"
+        test_period: "W-2022-46"
+        crosses_week10: false
+
+      - config_id: "S3-QUIC-w02"
+        train_periods: ["W-2022-45"]
+        val_period: "W-2022-46"
+        test_period: "W-2022-47"
+        crosses_week10: false
+
+    total_windows: 2
+    sensitivity_variant:
+      window_size_weeks: 2
+      step_size_weeks: 1
+      configurations:
+        - config_id: "S3-QUIC-2wk-w01"
+          train_periods: ["W-2022-44", "W-2022-45"]
+          val_period: "W-2022-46"
+          test_period: "W-2022-47"
+          crosses_week10: false
+      total_windows: 1
+
+  quicext:
+    window_size_months: 3
+    step_size_months: 1
+    configurations:
+      - config_id: "S3-QE-w01"
+        train_periods: ["M-2024-6", "M-2024-7", "M-2024-8"]
+        val_period: "M-2024-9"
+        test_period: "M-2024-10"
+        crosses_week10: false
+
+      - config_id: "S3-QE-w02"
+        train_periods: ["M-2024-7", "M-2024-8", "M-2024-9"]
+        val_period: "M-2024-10"
+        test_period: "M-2024-11"
+        crosses_week10: false
+
+      - config_id: "S3-QE-w03"
+        train_periods: ["M-2024-8", "M-2024-9", "M-2024-10"]
+        val_period: "M-2024-11"
+        test_period: "M-2024-12"
+        crosses_week10: false
+
+      - config_id: "S3-QE-w04"
+        train_periods: ["M-2024-9", "M-2024-10", "M-2024-11"]
+        val_period: "M-2024-12"
+        test_period: "M-2025-1"
+        crosses_week10: false
+
+      - config_id: "S3-QE-w05"
+        train_periods: ["M-2024-10", "M-2024-11", "M-2024-12"]
+        val_period: "M-2025-1"
+        test_period: "M-2025-2"
+        crosses_week10: false
+
+      - config_id: "S3-QE-w06"
+        train_periods: ["M-2024-11", "M-2024-12", "M-2025-1"]
+        val_period: "M-2025-2"
+        test_period: "M-2025-3"
+        crosses_week10: false
+
+      - config_id: "S3-QE-w07"
+        train_periods: ["M-2024-12", "M-2025-1", "M-2025-2"]
+        val_period: "M-2025-3"
+        test_period: "M-2025-4"
+        crosses_week10: false
+
+      - config_id: "S3-QE-w08"
+        train_periods: ["M-2025-1", "M-2025-2", "M-2025-3"]
+        val_period: "M-2025-4"
+        test_period: "M-2025-5"
+        crosses_week10: false
+
+    total_windows: 8
+
+S4_expanding_window:
+  mode: "M2_adaptive"
+
+  tls:
+    full:
+      initial_train_months: ["M-2022-1", "M-2022-2", "M-2022-3"]
+      expand_by: 1
+      configurations:
+        - config_id: "S4-TLS-FULL-e01"
+          train_periods: ["M-2022-1", "M-2022-2", "M-2022-3"]
+          val_period: "M-2022-4"
+          test_period: "M-2022-5"
+          train_size_months: 3
+          crosses_week10: true
+
+        - config_id: "S4-TLS-FULL-e02"
+          train_periods: ["M-2022-1", "M-2022-2", "M-2022-3", "M-2022-4"]
+          val_period: "M-2022-5"
+          test_period: "M-2022-6"
+          train_size_months: 4
+          crosses_week10: true
+
+        - config_id: "S4-TLS-FULL-e03"
+          train_periods: ["M-2022-1", "M-2022-2", "M-2022-3", "M-2022-4", "M-2022-5"]
+          val_period: "M-2022-6"
+          test_period: "M-2022-7"
+          train_size_months: 5
+          crosses_week10: true
+
+        - config_id: "S4-TLS-FULL-e04"
+          train_periods: ["M-2022-1", "M-2022-2", "M-2022-3", "M-2022-4", "M-2022-5", "M-2022-6"]
+          val_period: "M-2022-7"
+          test_period: "M-2022-8"
+          train_size_months: 6
+          crosses_week10: true
+
+        - config_id: "S4-TLS-FULL-e05"
+          train_periods: ["M-2022-1", "M-2022-2", "M-2022-3", "M-2022-4", "M-2022-5", "M-2022-6", "M-2022-7"]
+          val_period: "M-2022-8"
+          test_period: "M-2022-9"
+          train_size_months: 7
+          crosses_week10: true
+
+        - config_id: "S4-TLS-FULL-e06"
+          train_periods: ["M-2022-1", "M-2022-2", "M-2022-3", "M-2022-4", "M-2022-5", "M-2022-6", "M-2022-7", "M-2022-8"]
+          val_period: "M-2022-9"
+          test_period: "M-2022-10"
+          train_size_months: 8
+          crosses_week10: true
+
+        - config_id: "S4-TLS-FULL-e07"
+          train_periods: ["M-2022-1", "M-2022-2", "M-2022-3", "M-2022-4", "M-2022-5", "M-2022-6", "M-2022-7", "M-2022-8", "M-2022-9"]
+          val_period: "M-2022-10"
+          test_period: "M-2022-11"
+          train_size_months: 9
+          crosses_week10: true
+
+        - config_id: "S4-TLS-FULL-e08"
+          train_periods: ["M-2022-1", "M-2022-2", "M-2022-3", "M-2022-4", "M-2022-5", "M-2022-6", "M-2022-7", "M-2022-8", "M-2022-9", "M-2022-10"]
+          val_period: "M-2022-11"
+          test_period: "M-2022-12"
+          train_size_months: 10
+          crosses_week10: true
+
+      total_configurations: 8
+    clean:
+      initial_train_months: ["M-2022-4", "M-2022-5", "M-2022-6"]
+      expand_by: 1
+      configurations:
+        - config_id: "S4-TLS-CLEAN-e01"
+          train_periods: ["M-2022-4", "M-2022-5", "M-2022-6"]
+          val_period: "M-2022-7"
+          test_period: "M-2022-8"
+          train_size_months: 3
+          crosses_week10: false
+
+        - config_id: "S4-TLS-CLEAN-e02"
+          train_periods: ["M-2022-4", "M-2022-5", "M-2022-6", "M-2022-7"]
+          val_period: "M-2022-8"
+          test_period: "M-2022-9"
+          train_size_months: 4
+          crosses_week10: false
+
+        - config_id: "S4-TLS-CLEAN-e03"
+          train_periods: ["M-2022-4", "M-2022-5", "M-2022-6", "M-2022-7", "M-2022-8"]
+          val_period: "M-2022-9"
+          test_period: "M-2022-10"
+          train_size_months: 5
+          crosses_week10: false
+
+        - config_id: "S4-TLS-CLEAN-e04"
+          train_periods: ["M-2022-4", "M-2022-5", "M-2022-6", "M-2022-7", "M-2022-8", "M-2022-9"]
+          val_period: "M-2022-10"
+          test_period: "M-2022-11"
+          train_size_months: 6
+          crosses_week10: false
+
+        - config_id: "S4-TLS-CLEAN-e05"
+          train_periods: ["M-2022-4", "M-2022-5", "M-2022-6", "M-2022-7", "M-2022-8", "M-2022-9", "M-2022-10"]
+          val_period: "M-2022-11"
+          test_period: "M-2022-12"
+          train_size_months: 7
+          crosses_week10: false
+
+      total_configurations: 5
+
+  quic:
+    initial_train_weeks: ["W-2022-44"]
+    expand_by: 1
+    configurations:
+      - config_id: "S4-QUIC-e01"
+        train_periods: ["W-2022-44"]
+        val_period: "W-2022-45"
+        test_period: "W-2022-46"
+        train_size_weeks: 1
+        crosses_week10: false
+
+      - config_id: "S4-QUIC-e02"
+        train_periods: ["W-2022-44", "W-2022-45"]
+        val_period: "W-2022-46"
+        test_period: "W-2022-47"
+        train_size_weeks: 2
+        crosses_week10: false
+
+    total_configurations: 2
+  quicext:
+    initial_train_months: ["M-2024-6", "M-2024-7", "M-2024-8"]
+    expand_by: 1
+    configurations:
+      - config_id: "S4-QE-e01"
+        train_periods: ["M-2024-6", "M-2024-7", "M-2024-8"]
+        val_period: "M-2024-9"
+        test_period: "M-2024-10"
+        train_size_months: 3
+        crosses_week10: false
+
+      - config_id: "S4-QE-e02"
+        train_periods: ["M-2024-6", "M-2024-7", "M-2024-8", "M-2024-9"]
+        val_period: "M-2024-10"
+        test_period: "M-2024-11"
+        train_size_months: 4
+        crosses_week10: false
+
+      - config_id: "S4-QE-e03"
+        train_periods: ["M-2024-6", "M-2024-7", "M-2024-8", "M-2024-9", "M-2024-10"]
+        val_period: "M-2024-11"
+        test_period: "M-2024-12"
+        train_size_months: 5
+        crosses_week10: false
+
+      - config_id: "S4-QE-e04"
+        train_periods: ["M-2024-6", "M-2024-7", "M-2024-8", "M-2024-9", "M-2024-10", "M-2024-11"]
+        val_period: "M-2024-12"
+        test_period: "M-2025-1"
+        train_size_months: 6
+        crosses_week10: false
+
+      - config_id: "S4-QE-e05"
+        train_periods: ["M-2024-6", "M-2024-7", "M-2024-8", "M-2024-9", "M-2024-10", "M-2024-11", "M-2024-12"]
+        val_period: "M-2025-1"
+        test_period: "M-2025-2"
+        train_size_months: 7
+        crosses_week10: false
+
+      - config_id: "S4-QE-e06"
+        train_periods: ["M-2024-6", "M-2024-7", "M-2024-8", "M-2024-9", "M-2024-10", "M-2024-11", "M-2024-12", "M-2025-1"]
+        val_period: "M-2025-2"
+        test_period: "M-2025-3"
+        train_size_months: 8
+        crosses_week10: false
+
+      - config_id: "S4-QE-e07"
+        train_periods: ["M-2024-6", "M-2024-7", "M-2024-8", "M-2024-9", "M-2024-10", "M-2024-11", "M-2024-12", "M-2025-1", "M-2025-2"]
+        val_period: "M-2025-3"
+        test_period: "M-2025-4"
+        train_size_months: 9
+        crosses_week10: false
+
+    total_configurations: 7
