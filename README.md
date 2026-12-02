@@ -1,6 +1,6 @@
-# Temporal stability of explanations for encrypted traffic classifiers
+# Temporal Stability of Classifier Explanations for Encrypted Traffic: A TLS and QUIC Benchmark
 
-Reproducibility materials for **Benchmarking the Temporal Stability of Explanations for Encrypted Traffic Classifiers**, by N. Marline Joys Kumari, Lalfakzuala, and Lalhruaizela Chhangte.
+Reproducibility materials for **Temporal Stability of Classifier Explanations for Encrypted Traffic: A TLS and QUIC Benchmark**, by N. Marline Joys Kumari, Lalfakzuala, and Lalhruaizela Chhangte.
 
 The benchmark compares explanations across seeds within a period (S1), across periods for a frozen classifier (S2), and across separately trained rolling windows (S3). It covers 252 core classifier fits on three CESNET datasets. The Random Forest ablation and neural-network study are separate. This repository contains code, experiment configurations and derived numerical data; it does not redistribute network traffic.
 
