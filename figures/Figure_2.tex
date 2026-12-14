@@ -1,6 +1,7 @@
 \documentclass[tikz,border=2pt]{standalone}
 \usepackage[T1]{fontenc}
-\usepackage{newtxtext,newtxmath}
+\usepackage{newtxtext}
+\usepackage[cmintegrals,nosymbolsc]{newtxmath}
 \usetikzlibrary{shapes.geometric,arrows.meta,positioning,fit,backgrounds,calc}
 \begin{document}
 \setlength{\columnwidth}{252pt}
@@ -47,9 +48,9 @@
 \begin{scope}[on background layer]
   \node[group, fit=(tls)(qe)(q22), label={[headingfont]above:Datasets}] (dg) {};
 \end{scope}
-\node[process] (s1) at (3.2, 0.8) {S1: In-Time\\{\scriptsize Baseline}};
-\node[process] (s2) at (3.2, 0)   {S2: Frozen-Model\\{\scriptsize Forward}};
-\node[process] (s3) at (3.2,-0.8) {S3: Adaptive\\{\scriptsize Retraining}};
+\node[process] (s1) at (3.2, 0.8) {S1: Within period\\{\scriptsize Repeated fits}};
+\node[process] (s2) at (3.2, 0)   {S2: Frozen\\{\scriptsize Later traffic}};
+\node[process] (s3) at (3.2,-0.8) {S3: Retrained\\{\scriptsize TLS and QUICEXT-25}};
 \begin{scope}[on background layer]
   \node[group, fit=(s1)(s2)(s3), label={[headingfont]above:Temporal Protocols}] (pg) {};
 \end{scope}
@@ -69,12 +70,13 @@
 \node[metric] (rho)  at (11, 0.5)  {Spearman $\rho$};
 \node[metric] (sign) at (11,-0.1)  {Sign Stab.};
 \node[metric] (w1)   at (11,-0.7)  {$W_1$ shift};
-\node[metric] (edi)  at (11,-1.3)  {EDI (composite)};
+\node[metric] (edi)  at (11,-1.3)  {SHAP EDI};
 \begin{scope}[on background layer]
   \node[group, fit=(tko)(rho)(sign)(w1)(edi), label={[headingfont]above:Stability Metrics}] (smg) {};
 \end{scope}
-\node[output] (stats)  at (14, 0.4)  {Descriptive\\Comparisons};
-\node[output] (recom)  at (14,-0.4)  {Monitor\\Assessment};
+\node[output] (stats) at (14, 0.8) {Protocol contrasts};
+\node[output] (coverage) at (14, 0) {Class coverage};
+\node[output] (recom) at (14,-0.8) {Feature shifts\\and flags};
 \begin{scope}[on background layer]
   \node[group, fit=(stats)(recom), label={[headingfont]above:Outputs}] (og) {};
 \end{scope}
@@ -84,7 +86,7 @@
 \draw[arrow] (eg.east) -- (smg.west);
 \draw[arrow] (smg.east) -- (og.west);
 \node[font=\footnotesize, text=black, anchor=north] at (7, -2.0) {
-  Core: 252 classifier runs, 11{,}991 stability rows; auxiliary: 75 RF-ablation and 24 MLP/IG runs
+  Core: 252 classifier runs; 11{,}835 class-level SHAP comparisons and 156 global PI comparisons
 };
 \end{tikzpicture}
 \end{document}

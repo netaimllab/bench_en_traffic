@@ -10,7 +10,7 @@ import numpy as np
 import pandas as pd
 
 from build_tables import build
-from plot_core import _configure, monitor_thresholds, normalization_robustness, protocol_tradeoff
+from plot_core import build_displays
 
 ROOT = Path(__file__).resolve().parents[1]
 E = ROOT / "evidence"
@@ -65,13 +65,7 @@ def main():
             raise ValueError("resampling summary mismatch")
     subprocess.run([sys.executable, ROOT / "figures/motivation.py", "--output",
                     figures / "Figure_1.pdf"], check=True)
-    _configure()
-    for n, paths in ((4, protocol_tradeoff(tables, figures)),
-                     (5, normalization_robustness(tables, figures)),
-                     (7, monitor_thresholds(E / "monitor", figures))):
-        for path in paths:
-            path.replace(figures / f"Figure_{n}{path.suffix}")
-    subprocess.run([sys.executable, ROOT / "figures/matched_psi.py"], check=True)
+    build_displays(OUT)
     if args.diagrams:
         if not shutil.which("pdflatex"):
             parser.error("--diagrams requires pdflatex with TikZ, standalone and newtx")

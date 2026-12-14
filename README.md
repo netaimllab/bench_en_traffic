@@ -20,7 +20,7 @@ The verifier checks SHA-256 hashes and reconstructs the Explanation Drift Index 
 | QUICEXT-25 | 96 | 4,253 | 60 | +0.09118 |
 | QUIC22 | 48 | 2,314 | 24 | Not evaluated: no S3 |
 
-The EDI contrasts average classes within endpoint pairs, then pairs within each protocol. In S2, the two endpoints are training and test flows from one fitted classifier. The contrasts describe the evaluated configurations rather than a causal effect of retraining. The 11,991 measurements are not independent trials. The SHapley Additive exPlanations (SHAP) analysis uses correctly classified flows within each class. For permutation importance (PI), the benchmark compares global feature rankings using top-10 overlap and Spearman rank correlation.
+Each comparison pair receives equal weight after averaging eligible applications within the pair. S2 compares training and test traffic from one fitted classifier. S3 minus S1 compares rolling refits with repeated fits within a period; the mean EDI differences are +0.06469 on TLS-Year22 and +0.05105 on QUICEXT-25. The contrasts describe the evaluated configurations rather than a causal effect of retraining. The 11,991 measurements are not independent trials. The SHapley Additive exPlanations (SHAP) analysis uses correctly classified flows within each class. For permutation importance (PI), the benchmark compares global feature rankings using top-10 overlap and Spearman rank correlation.
 
 ## Rebuild publication tables and figures
 
@@ -31,7 +31,9 @@ python -m pip install -r environment/requirements-analysis.txt
 python scripts/rebuild.py
 ```
 
-The script writes tables, support-sensitivity results, and Figures 1 and 4 through 7 to `build/`. To compile Figures 2 and 3 as well, install `pdflatex` with TikZ, standalone and newtx, then run `python scripts/rebuild.py --diagrams`. Figure 1 illustrates a hypothetical example. Figure 6 uses the same correctly classified flows and fitted input transformations for the feature-shift analysis as for the SHAP analysis. Numerical results should agree at the reported precision; PDF encoding can vary with the rendering software. The [evidence map](docs/EVIDENCE.md) lists the inputs and aggregation method for each table and figure.
+The script writes tables, support-sensitivity results, and Figures 1 and 4 through 7 to `build/`. To compile Figures 2 and 3 as well, install `pdflatex` with TikZ, standalone and newtx, then run `python scripts/rebuild.py --diagrams`. Figure 1 illustrates a hypothetical example. Figure 4 uses pair-weighted drift. Figure 5 includes a separate distance scale for each model and a rank-only comparison. Figure 6 compares shifts on correct flows with three fixed-bin sampling schemes. Figure 7 separates held-out S1, S2 and S3 flag rates.
+
+The protocol means, frozen comparisons, and review thresholds are available as CSV tables and LaTeX fragments under `build/tables/`. Numerical results should agree at the reported precision; PDF encoding can vary with the rendering software. The [evidence map](docs/EVIDENCE.md) lists the inputs and aggregation method for each table and figure.
 
 ## Refit the models
 

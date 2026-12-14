@@ -17,11 +17,6 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from src.stats.model_comparisons import (
-    aggregate_configuration_pairs,
-    paired_model_comparisons,
-)
-
 
 CORE_ROOTS = {
     "tls_year22": "tls_year22_ediq95",
@@ -126,6 +121,11 @@ def build(
     monitor_root: Path,
     output_dir: Path,
 ) -> None:
+    from src.stats.model_comparisons import (
+        aggregate_configuration_pairs,
+        paired_model_comparisons,
+    )
+
     output_dir.mkdir(parents=True, exist_ok=True)
     source_hashes: dict[str, str] = {}
     output_hashes: dict[str, str] = {}
@@ -199,7 +199,7 @@ def build(
         )
         .sort_values(["dataset_id", "protocol_id"])
     )
-    write_table(shap_protocol, "shap_protocol.csv")
+    write_table(shap_protocol, "shap_protocol_class_pooled.csv")
 
     shap_model_protocol = (
         shap.groupby(["dataset_id", "protocol_id", "model_name"], as_index=False)
@@ -212,7 +212,7 @@ def build(
         )
         .sort_values(["dataset_id", "protocol_id", "mean_edi"])
     )
-    write_table(shap_model_protocol, "shap_model_protocol.csv")
+    write_table(shap_model_protocol, "shap_model_protocol_class_pooled.csv")
 
     scale_control = shap.copy()
     scale_control["rank_only"] = (
