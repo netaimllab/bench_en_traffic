@@ -35,3 +35,19 @@ bash scripts/run_experiments.sh monitor
 The offline rebuild reads `evidence/`. To check a new run, compare its `results/tables/` with the corresponding `evidence/core/` tables by run ID, method, endpoint and class. Compare numerical values with floating-point tolerances; file hashes can differ across platforms.
 
 These commands cover the core benchmark, the RF and IG studies, and the monitor. For the matched-flow PSI analysis, common-output pilot and 100-draw resampling study, the package provides analysis routines and aggregate data rather than a full pipeline from raw traffic. The [evidence map](EVIDENCE.md) identifies the starting data for each check.
+
+## Recompute the additional sensitivity checks
+
+The offline rebuild uses only aggregate records. To regenerate the feature example and the fitting-flow exclusions from calibrated runs that retain the split manifests, attributions and sample metadata, use:
+
+```bash
+mkdir -p build/extraction
+python scripts/extract_sensitivity.py revision_runs/v3 --example > build/extraction/example.csv
+for dataset in tls_year22 quicext25 quic22; do
+  python scripts/extract_sensitivity.py revision_runs/v3 --dataset "$dataset" > "build/extraction/$dataset.csv"
+done
+```
+
+Before excluding fitting flows, the extractor checks all four SHAP components and the composite against the calibrated scores. The exclusion changes the reference sample, not the fitted model, preprocessing or attribution background. A comparison with no remaining correct reference flows has a missing filtered score.
+
+The optional `--psi` argument takes a matched-flow PSI checkpoint directory with a subdirectory per run. The extractor validates the checksums, class, counts and EDI before reading the two feature-group means. Without these checkpoints the two PSI columns are omitted. The distributed aggregates include those columns so that the support adjustment needs no flow-level data. The full-data commands above do not regenerate the matched-flow checkpoints.

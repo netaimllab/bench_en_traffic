@@ -200,6 +200,40 @@ def period_rows(panel):
     return lines
 
 
+def support_rows():
+    """Compare fixed sets of applications before and after equalizing flow counts."""
+    contrasts = pd.read_csv(E / "sampling/contrasts.csv")
+    fixed = contrasts.query("model == 'ALL' and panel == 'fixed'").set_index(
+        ["dataset", "floor"], verify_integrity=True
+    )
+    resampled = pd.read_csv(E / "sampling/resampling_summary.csv")
+    medians = resampled.query("model == 'ALL' and comparison == 'contrast'").set_index(
+        ["dataset", "budget", "score"], verify_integrity=True
+    )
+    lines = []
+    for minimum, used in [(1, None), (10, None), (20, None), (10, 5), (10, 10)]:
+        cells = [str(minimum), "All" if used is None else str(used)]
+        for ds in ("tls_year22", "quicext25"):
+            entry = fixed.loc[(ds, minimum), :]
+            # Each eligible model-application combination contributes nine pairs per protocol.
+            n, remainder = divmod(int(entry.S2_rows), 9)
+            require(not remainder and entry.S2_rows == entry.S3_rows
+                    and entry.S2_pairs == entry.S3_pairs == 36, "Incomplete fixed cohort")
+            cells.append(str(n))
+            for score in ("edi", "rank_only"):
+                value = entry[score]
+                if used is not None:
+                    row = medians.loc[(ds, str(used), score), :]
+                    require(row.draws == 100 and np.isclose(row.full_cohort, value),
+                            "Resampling reference differs from fixed cohort")
+                    value = row["median"]
+                cells.append(f"{value:.4f}")
+        if used == 5:
+            lines.append(r"\midrule")
+        lines.append(" & ".join(cells) + r" \\")
+    return lines
+
+
 def budget_rows(budgets):
     lines = []
     for ds, group in budgets.groupby("dataset", sort=False):
@@ -466,7 +500,7 @@ def contrasts(deltas, out):
         columnspacing=0.6,
         borderaxespad=0,
     )
-    return save(fig, 5, out)
+    return save(fig, 6, out)
 
 
 def monitor(flags, out):
@@ -496,7 +530,7 @@ def monitor(flags, out):
     fig.legend(
         *axes[0].get_legend_handles_labels(), loc="upper center", ncol=3, frameon=False
     )
-    return save(fig, 7, out)
+    return save(fig, 8, out)
 
 
 def associations(out):
@@ -607,7 +641,7 @@ def associations(out):
     cax.tick_params(length=2, pad=1, labelsize=7)
     fig.text(0.31, 0.089, r"Spearman $\rho$", va="center", ha="right")
     summary.to_csv(out / "tables/psi_correlations.csv")
-    return save(fig, 6, out)
+    return save(fig, 7, out)
 
 
 def tables(means, flags, panels, budgets, out):
@@ -640,6 +674,7 @@ def tables(means, flags, panels, budgets, out):
         ("monitor_main", "monitorrows", monitor),
         ("frozen_periods", "frozenrows", period_rows(panels)),
         ("temporal_budgets", "budgetrows", budget_rows(budgets)),
+        ("support_contrasts", "supportrows", support_rows()),
     ]:
         content = "\\newcommand{\\" + name + "}{%\n" + "\n".join(rows) + "\n}\n"
         (out / (file + ".tex")).write_text(content, encoding="ascii")

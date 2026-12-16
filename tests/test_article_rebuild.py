@@ -113,6 +113,18 @@ def test_sensitivity_points_and_periods(article):
     assert sample[["n_class_t1", "n_class_t2"]].min().min() == 89
 
 
+def test_fixed_support_and_equal_count_contrasts(article):
+    folder, _ = article
+    rows = (folder / "support_contrasts.tex").read_text().splitlines()
+    assert [line.rstrip(" \\") for line in rows if " & " in line] == [
+        "1 & All & 187 & 0.0767 & 0.0687 & 153 & 0.0866 & 0.0840",
+        "10 & All & 167 & 0.0773 & 0.0673 & 116 & 0.0892 & 0.0880",
+        "20 & All & 153 & 0.0790 & 0.0652 & 71 & 0.0952 & 0.0889",
+        "10 & 5 & 167 & 0.0594 & 0.0539 & 116 & 0.0670 & 0.0653",
+        "10 & 10 & 167 & 0.0645 & 0.0579 & 116 & 0.0752 & 0.0747",
+    ]
+
+
 def test_distinct_psi_panels_and_flag_rates(article):
     folder, (_, _, psi, monitor) = article
     support, fixed = [ax.images[0].get_array() for ax in psi.axes[:2]]

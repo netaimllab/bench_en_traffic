@@ -11,6 +11,7 @@ import pandas as pd
 
 from build_tables import build
 from plot_core import build_displays
+from sensitivity import build as build_sensitivity
 
 ROOT = Path(__file__).resolve().parents[1]
 E = ROOT / "evidence"
@@ -20,15 +21,17 @@ OUT = ROOT / "build"
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--diagrams", action="store_true", help="Also compile Figures 2-3 with pdflatex")
+    parser.add_argument("--out", type=Path, default=OUT, help="Destination for all rebuilt outputs")
     args = parser.parse_args()
+    out = args.out.resolve()
     subprocess.run([sys.executable, ROOT / "scripts/verify.py"], check=True)
-    tables, figures = OUT / "tables", OUT / "figures"
+    tables, figures = out / "tables", out / "figures"
     figures.mkdir(parents=True, exist_ok=True)
     build(evidence_root=E / "core", monitor_root=E / "monitor", output_dir=tables)
     subprocess.run([sys.executable, ROOT / "analysis/sampling/support.py",
-                    "--out", OUT / "support"], check=True)
+                    "--out", out / "support"], check=True)
     for name in ("pairs.csv", "contrasts.csv"):
-        pd.testing.assert_frame_equal(pd.read_csv(OUT / "support" / name),
+        pd.testing.assert_frame_equal(pd.read_csv(out / "support" / name),
                                       pd.read_csv(E / "sampling" / name), atol=1e-10, rtol=1e-10)
     pilot = E / "common_output"
     approximation = pd.read_json(pilot / "approximation_comparisons.json")
@@ -65,7 +68,8 @@ def main():
             raise ValueError("resampling summary mismatch")
     subprocess.run([sys.executable, ROOT / "figures/motivation.py", "--output",
                     figures / "Figure_1.pdf"], check=True)
-    build_displays(OUT)
+    build_sensitivity(out)
+    build_displays(out)
     if args.diagrams:
         if not shutil.which("pdflatex"):
             parser.error("--diagrams requires pdflatex with TikZ, standalone and newtx")
@@ -73,7 +77,7 @@ def main():
             subprocess.run(["pdflatex", "-interaction=nonstopmode", "-halt-on-error",
                             str(ROOT / "figures" / f"Figure_{n}.tex")], cwd=figures, check=True,
                            stdout=subprocess.DEVNULL)
-    print(f"Rebuilt tables and artwork under {OUT}")
+    print(f"Rebuilt tables and artwork under {out}")
 
 
 if __name__ == "__main__":

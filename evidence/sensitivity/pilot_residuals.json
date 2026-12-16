@@ -1,0 +1,254 @@
+[
+  {
+    "model": "xgboost",
+    "cycles": 1,
+    "seed": 11022,
+    "maximum_additivity_error": 0.0,
+    "maximum_class_sum_error": 3.95710613720901e-08
+  },
+  {
+    "model": "xgboost",
+    "cycles": 1,
+    "seed": 11023,
+    "maximum_additivity_error": 0.0,
+    "maximum_class_sum_error": 3.1732195968081633e-08
+  },
+  {
+    "model": "xgboost",
+    "cycles": 1,
+    "seed": 11024,
+    "maximum_additivity_error": 0.0,
+    "maximum_class_sum_error": 2.7535978372461578e-08
+  },
+  {
+    "model": "xgboost",
+    "cycles": 4,
+    "seed": 11022,
+    "maximum_additivity_error": 1.1102230246251565e-16,
+    "maximum_class_sum_error": 1.3008235370814969e-08
+  },
+  {
+    "model": "xgboost",
+    "cycles": 4,
+    "seed": 11023,
+    "maximum_additivity_error": 0.0,
+    "maximum_class_sum_error": 1.1926887866220426e-08
+  },
+  {
+    "model": "xgboost",
+    "cycles": 4,
+    "seed": 11024,
+    "maximum_additivity_error": 3.469446951953614e-18,
+    "maximum_class_sum_error": 1.1360107597668812e-08
+  },
+  {
+    "model": "xgboost",
+    "cycles": 16,
+    "seed": 11022,
+    "maximum_additivity_error": 2.220446049250313e-16,
+    "maximum_class_sum_error": 9.508556520279599e-09
+  },
+  {
+    "model": "xgboost",
+    "cycles": 16,
+    "seed": 11023,
+    "maximum_additivity_error": 2.220446049250313e-16,
+    "maximum_class_sum_error": 6.9114683282078815e-09
+  },
+  {
+    "model": "xgboost",
+    "cycles": 16,
+    "seed": 11024,
+    "maximum_additivity_error": 2.220446049250313e-16,
+    "maximum_class_sum_error": 8.009769915037768e-09
+  },
+  {
+    "model": "lightgbm",
+    "cycles": 1,
+    "seed": 11022,
+    "maximum_additivity_error": 7.771561172376096e-16,
+    "maximum_class_sum_error": 7.645793720367777e-16
+  },
+  {
+    "model": "lightgbm",
+    "cycles": 1,
+    "seed": 11023,
+    "maximum_additivity_error": 8.881784197001252e-16,
+    "maximum_class_sum_error": 4.98732999343332e-16
+  },
+  {
+    "model": "lightgbm",
+    "cycles": 1,
+    "seed": 11024,
+    "maximum_additivity_error": 8.881784197001252e-16,
+    "maximum_class_sum_error": 6.480818486032103e-16
+  },
+  {
+    "model": "lightgbm",
+    "cycles": 4,
+    "seed": 11022,
+    "maximum_additivity_error": 7.771561172376096e-16,
+    "maximum_class_sum_error": 3.2981430087009045e-16
+  },
+  {
+    "model": "lightgbm",
+    "cycles": 4,
+    "seed": 11023,
+    "maximum_additivity_error": 9.992007221626409e-16,
+    "maximum_class_sum_error": 2.732189474663471e-16
+  },
+  {
+    "model": "lightgbm",
+    "cycles": 4,
+    "seed": 11024,
+    "maximum_additivity_error": 9.992007221626409e-16,
+    "maximum_class_sum_error": 3.677613769070831e-16
+  },
+  {
+    "model": "lightgbm",
+    "cycles": 16,
+    "seed": 11022,
+    "maximum_additivity_error": 6.661338147750939e-16,
+    "maximum_class_sum_error": 1.5612511283791264e-16
+  },
+  {
+    "model": "lightgbm",
+    "cycles": 16,
+    "seed": 11023,
+    "maximum_additivity_error": 9.992007221626409e-16,
+    "maximum_class_sum_error": 1.6544925152128798e-16
+  },
+  {
+    "model": "lightgbm",
+    "cycles": 16,
+    "seed": 11024,
+    "maximum_additivity_error": 6.661338147750939e-16,
+    "maximum_class_sum_error": 2.0469737016526324e-16
+  },
+  {
+    "model": "random_forest",
+    "cycles": 1,
+    "seed": 11022,
+    "maximum_additivity_error": 7.771561172376096e-16,
+    "maximum_class_sum_error": 3.5952144039619327e-16
+  },
+  {
+    "model": "random_forest",
+    "cycles": 1,
+    "seed": 11023,
+    "maximum_additivity_error": 5.551115123125783e-16,
+    "maximum_class_sum_error": 5.486062992776652e-16
+  },
+  {
+    "model": "random_forest",
+    "cycles": 1,
+    "seed": 11024,
+    "maximum_additivity_error": 6.661338147750939e-16,
+    "maximum_class_sum_error": 4.466912950640278e-16
+  },
+  {
+    "model": "random_forest",
+    "cycles": 4,
+    "seed": 11022,
+    "maximum_additivity_error": 7.771561172376096e-16,
+    "maximum_class_sum_error": 1.8919327909872052e-16
+  },
+  {
+    "model": "random_forest",
+    "cycles": 4,
+    "seed": 11023,
+    "maximum_additivity_error": 5.551115123125783e-16,
+    "maximum_class_sum_error": 2.476317761956892e-16
+  },
+  {
+    "model": "random_forest",
+    "cycles": 4,
+    "seed": 11024,
+    "maximum_additivity_error": 5.551115123125783e-16,
+    "maximum_class_sum_error": 2.419939248987646e-16
+  },
+  {
+    "model": "random_forest",
+    "cycles": 16,
+    "seed": 11022,
+    "maximum_additivity_error": 5.551115123125783e-16,
+    "maximum_class_sum_error": 1.1535911115245767e-16
+  },
+  {
+    "model": "random_forest",
+    "cycles": 16,
+    "seed": 11023,
+    "maximum_additivity_error": 7.771561172376096e-16,
+    "maximum_class_sum_error": 1.444157293750692e-16
+  },
+  {
+    "model": "random_forest",
+    "cycles": 16,
+    "seed": 11024,
+    "maximum_additivity_error": 5.551115123125783e-16,
+    "maximum_class_sum_error": 1.196959198423997e-16
+  },
+  {
+    "model": "logistic_regression",
+    "cycles": 1,
+    "seed": 11022,
+    "maximum_additivity_error": 8.881784197001252e-16,
+    "maximum_class_sum_error": 3.9898639947466563e-16
+  },
+  {
+    "model": "logistic_regression",
+    "cycles": 1,
+    "seed": 11023,
+    "maximum_additivity_error": 5.551115123125783e-16,
+    "maximum_class_sum_error": 3.0444397003392965e-16
+  },
+  {
+    "model": "logistic_regression",
+    "cycles": 1,
+    "seed": 11024,
+    "maximum_additivity_error": 5.551115123125783e-16,
+    "maximum_class_sum_error": 4.917941054394248e-16
+  },
+  {
+    "model": "logistic_regression",
+    "cycles": 4,
+    "seed": 11022,
+    "maximum_additivity_error": 7.771561172376096e-16,
+    "maximum_class_sum_error": 2.0903417885520525e-16
+  },
+  {
+    "model": "logistic_regression",
+    "cycles": 4,
+    "seed": 11023,
+    "maximum_additivity_error": 6.661338147750939e-16,
+    "maximum_class_sum_error": 1.9081958235744878e-16
+  },
+  {
+    "model": "logistic_regression",
+    "cycles": 4,
+    "seed": 11024,
+    "maximum_additivity_error": 6.661338147750939e-16,
+    "maximum_class_sum_error": 2.1445518971763278e-16
+  },
+  {
+    "model": "logistic_regression",
+    "cycles": 16,
+    "seed": 11022,
+    "maximum_additivity_error": 7.771561172376096e-16,
+    "maximum_class_sum_error": 1.3877787807814457e-16
+  },
+  {
+    "model": "logistic_regression",
+    "cycles": 16,
+    "seed": 11023,
+    "maximum_additivity_error": 9.992007221626409e-16,
+    "maximum_class_sum_error": 1.491862189340054e-16
+  },
+  {
+    "model": "logistic_regression",
+    "cycles": 16,
+    "seed": 11024,
+    "maximum_additivity_error": 5.551115123125783e-16,
+    "maximum_class_sum_error": 2.0946785972419946e-16
+  }
+]

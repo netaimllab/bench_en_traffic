@@ -67,7 +67,7 @@ for bar, color in zip(bars1, colors_t1):
 ax1.set_yticks(y_pos)
 ax1.set_yticklabels(features_t1, fontsize=7, fontfamily="monospace")
 ax1.set_xlabel("Mean |SHAP|", fontsize=8)
-ax1.set_title("Month 1 (macro-F1 = 0.88)", fontsize=9, fontweight="bold")
+ax1.set_title("Month 1", fontsize=9)
 ax1.set_xlim(0, 0.50)
 ax1.tick_params(axis="x", labelsize=7)
 ax1.spines["top"].set_visible(False)
@@ -82,16 +82,16 @@ for bar, color in zip(bars2, colors_t2):
 ax2.set_yticks(y_pos2)
 ax2.set_yticklabels(features_t2, fontsize=7, fontfamily="monospace")
 ax2.set_xlabel("Mean |SHAP|", fontsize=8)
-ax2.set_title("Month 7 (macro-F1 = 0.85)", fontsize=9, fontweight="bold")
+ax2.set_title("Month 7", fontsize=9)
 ax2.set_xlim(0, 0.50)
 ax2.tick_params(axis="x", labelsize=7)
 ax2.spines["top"].set_visible(False)
 ax2.spines["right"].set_visible(False)
 
 # Legend
-stable_patch = mpatches.Patch(facecolor="#4DAF4A", edgecolor="#333333", label="Stable in top-5")
-shifted_patch = mpatches.Patch(facecolor="#E41A1C", edgecolor="#333333", hatch="///", label="Shifted out of / into top-5")
-other_patch = mpatches.Patch(facecolor="#377EB8", edgecolor="#333333", hatch="..", label="Outside top-5")
+stable_patch = mpatches.Patch(facecolor="#4DAF4A", edgecolor="#333333", label="Top five in both months")
+shifted_patch = mpatches.Patch(facecolor="#E41A1C", edgecolor="#333333", hatch="///", label="Top five in one month")
+other_patch = mpatches.Patch(facecolor="#377EB8", edgecolor="#333333", hatch="..", label="Top five in neither month")
 fig.legend(
     handles=[stable_patch, shifted_patch, other_patch],
     loc="lower center",
@@ -101,7 +101,8 @@ fig.legend(
     bbox_to_anchor=(0.5, -0.02),
 )
 
-plt.tight_layout()
+fig.suptitle("Hypothetical example: similar macro-F1, different feature rankings", fontsize=10)
+fig.tight_layout(rect=(0, .055, 1, 1), pad=.65)
 plt.savefig(args.output, bbox_inches="tight", metadata={"CreationDate": None, "ModDate": None})
 plt.close()
 print("Saved", args.output)

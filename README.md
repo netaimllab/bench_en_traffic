@@ -2,7 +2,7 @@
 
 Reproducibility materials for **Temporal Stability of Classifier Explanations for Encrypted Traffic: A TLS and QUIC Benchmark**, by N. Marline Joys Kumari, Lalfakzuala, and Lalhruaizela Chhangte.
 
-The benchmark compares explanations across seeds within a period (S1), across periods for a frozen classifier (S2), and across separately trained rolling windows (S3). It covers 252 core classifier fits on three CESNET datasets. The Random Forest ablation and neural-network study are separate. This repository contains code, experiment configurations and derived numerical data; it does not redistribute network traffic.
+The benchmark compares explanations across seeds within a period (S1), across periods for a frozen classifier (S2), and across separately trained rolling windows (S3). It covers 252 core classifier runs across 204 training designs on three CESNET datasets. The 96 frozen evaluations share 48 training designs: different test periods can use the same training and validation schedule, classifier family and seed. The Random Forest ablation and neural-network study are separate. This repository contains code, experiment configurations and derived numerical data; it does not redistribute network traffic.
 
 ## Verify the results with the Python standard library
 
@@ -14,7 +14,7 @@ python3 scripts/verify.py
 
 The verifier checks SHA-256 hashes and reconstructs the Explanation Drift Index (EDI) from its saved components. It checks the frozen-versus-retrained contrasts, the monitor counts at all five calibration percentiles, and the number of evaluable class comparisons. It reproduces the Population Stability Index (PSI) correlation summaries from run-level correlations. It also checks the per-tree diagnostic ranges and the Integrated Gradients errors at both test and training endpoints. It requires neither network access nor model training.
 
-| Dataset | Classifier fits | Evaluable SHAP class comparisons | Global PI comparisons | S3 minus S2 EDI |
+| Dataset | Classifier runs | Evaluable SHAP class comparisons | Global PI comparisons | S3 minus S2 EDI |
 | --- | ---: | ---: | ---: | ---: |
 | TLS-Year22 | 108 | 5,268 | 72 | +0.07585 |
 | QUICEXT-25 | 96 | 4,253 | 60 | +0.09118 |
@@ -31,9 +31,9 @@ python -m pip install -r environment/requirements-analysis.txt
 python scripts/rebuild.py
 ```
 
-The script writes tables, support-sensitivity results, and Figures 1 and 4 through 7 to `build/`. To compile Figures 2 and 3 as well, install `pdflatex` with TikZ, standalone and newtx, then run `python scripts/rebuild.py --diagrams`. Figure 1 illustrates a hypothetical example. Figure 4 uses pair-weighted drift. Figure 5 includes a separate distance scale for each model and a rank-only comparison. Figure 6 compares shifts on correct flows with three fixed-bin sampling schemes. Figure 7 separates held-out S1, S2 and S3 flag rates.
+The script writes tables, support-sensitivity results, and Figures 1 and 4 through 8 to `build/`. To compile Figures 2 and 3 as well, install `pdflatex` with TikZ, standalone and newtx, then run `python scripts/rebuild.py --diagrams`. Figure 1 illustrates a hypothetical example. Figure 4 uses pair-weighted drift. Figure 5 shows the observed ranks of flow features for one TLS application in two test months. Figure 6 compares distance normalizations and rank-only drift. Figure 7 contrasts correct-flow estimates with three fixed-bin sampling schemes. Figure 8 separates held-out S1, S2 and S3 flag rates. The rebuild also checks training designs and computes the effects of calibration period, flow counts, training-sample overlap and omitted model families, seeds or windows.
 
-The protocol means, frozen comparisons, and review thresholds are available as CSV tables and LaTeX fragments under `build/tables/`. Numerical results should agree at the reported precision; PDF encoding can vary with the rendering software. The [evidence map](docs/EVIDENCE.md) lists the inputs and aggregation method for each table and figure.
+The protocol means, frozen comparisons, support contrasts and review thresholds are available as CSV tables and LaTeX fragments under `build/tables/`. Numerical results should agree at the reported precision; PDF encoding can vary with the rendering software. The [evidence map](docs/EVIDENCE.md) lists the inputs and aggregation method for each table and figure.
 
 ## Refit the models
 

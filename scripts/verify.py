@@ -79,7 +79,7 @@ def core(ds):
     for percentile, counts in all_counts.items():
         require(counts == [int(published[percentile][f]) for f in fields], f"{ds}: monitor {percentile}")
     require(tuple(all_counts[80]) == flags, f"{ds}: q80 monitor")
-    print(f"{ds}: {fits} fits, {nshap} SHAP, {npi} PI, q95={scale:.6f}, q80 counts={all_counts[80]}")
+    print(f"{ds}: {fits} classifier runs, {nshap} SHAP, {npi} PI, q95={scale:.6f}, q80 counts={all_counts[80]}")
 
 
 def matched_psi():
@@ -110,6 +110,9 @@ def matched_psi():
 def auxiliary_diagnostics():
     base = E / "core/mlp_ig_tls_ig256_ediq95/results/tables"
     fits = rows(base / "predictive_metrics.csv")
+    require(len(fits) == 24 and all(int(r["epochs_trained"]) == 25 for r in fits)
+            and sorted(int(r["best_epoch"]) for r in fits) == [23] + [25]*23,
+            "Neural training length and selected epoch")
     roles = rows(base / "ig_role_diagnostics.csv")
     expected = {(r["run_id"], r["protocol_id"], role) for r in fits
                 for role in (("test", "train") if r["protocol_id"].startswith("S2") else ("test",))}
@@ -157,7 +160,7 @@ def auxiliary_diagnostics():
                      if (name == "random_forest") == rf]
             require(abs(min(means) - low) <= rounding and abs(max(means) - high) <= rounding,
                     f"tree diagnostic range: {field}")
-    print("Tree diagnostics: all 189 core tree fits and published protocol-level ranges agree.")
+    print("Tree diagnostics: all 189 core tree runs and published protocol-level ranges agree.")
 
 
 def main():
