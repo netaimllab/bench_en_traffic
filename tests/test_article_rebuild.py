@@ -48,14 +48,20 @@ def article(tmp_path_factory):
     return destination / "tables", figures
 
 
-def test_protocol_means_and_plotted_bars(article):
+def test_protocol_means_and_shared_months(article):
     folder, (figure, _, _, _) = article
     means = pd.read_csv(folder / "protocol_means.csv").set_index(
         ["dataset", "protocol"]
     )
-    # Bar order is protocol first, then dataset. QUIC22 does not have S3.
-    plotted = [patch.get_height() for patch in figure.axes[1].patches]
-    assert plotted == pytest.approx(
+    # Protocol table: QUIC22 has no retraining comparison.
+    order = [
+        (ds, p)
+        for p in ("S1", "S2", "S3")
+        for ds in ("tls_year22", "quicext25", "quic22")
+        if (ds, p) in means.index
+    ]
+    assert len(means) == 8
+    assert means.loc[order, "edi"].tolist() == pytest.approx(
         [
             0.137274,
             0.143161,
@@ -68,17 +74,75 @@ def test_protocol_means_and_plotted_bars(article):
         ],
         abs=1e-6,
     )
-    order = [
-        (ds, p)
-        for p in ("S1", "S2", "S3")
-        for ds in ("tls_year22", "quicext25", "quic22")
-        if (ds, p) in means.index
+    assert means.loc[order, "f1"].round(3).tolist() == [
+        0.696,
+        0.515,
+        0.628,
+        0.604,
+        0.457,
+        0.590,
+        0.684,
+        0.480,
     ]
-    assert len(means) == 8
-    for axis, field in zip(figure.axes, ("f1", "edi")):
-        assert [bar.get_height() for bar in axis.patches] == pytest.approx(
-            means.loc[order, field].tolist()
+    matched = pd.read_csv(folder / "shared_test_months.csv")
+    assert len(matched) == 36
+    assert not matched.duplicated(["dataset", "period", "model_name", "seed"]).any()
+    assert matched.difference.tolist() == pytest.approx(
+        (matched.S3 - matched.S2).tolist()
+    )
+    for ax, period, expected, positive in zip(
+        figure.axes,
+        ["M-2022-8", "M-2022-10", "M-2025-1"],
+        [-0.021953, 0.152826, 0.016689],
+        [0, 12, 12],
+        strict=True,
+    ):
+        group = matched[matched.period == period]
+        assert group.difference.mean() == pytest.approx(expected, abs=1e-6)
+        assert (group.difference > 0).sum() == positive
+        means_by_model = (
+            group.groupby("model_name")
+            .difference.mean()
+            .loc[["xgboost", "lightgbm", "random_forest", "logistic_regression"]]
         )
+        assert min(ax.get_xticks()) < 0
+        assert ax.collections[1].get_offsets()[:, 0].tolist() == pytest.approx(
+            means_by_model.tolist()
+        )
+
+
+def test_equal_elapsed_months(article):
+    folder, _ = article
+    gaps = pd.read_csv(folder / "equal_gap_contrasts.csv")
+    assert len(gaps) == 12
+    assert not gaps.duplicated(["dataset", "gap_months", "model_name"]).any()
+    assert gaps.s2_pairs.eq(3).all()
+    assert gaps.s3_pairs.eq(gaps.gap_months.map({2: 6, 4: 3, 7: 3})).all()
+    assert (gaps.edi.gt(0) & gaps.rank_drift.gt(0) & gaps.retained.lt(0)).all()
+    means = gaps.groupby(["dataset", "gap_months"]).edi.mean()
+    assert means.to_dict() == pytest.approx({
+        ("tls_year22", 2): 0.082573,
+        ("quicext25", 4): 0.092660,
+        ("quicext25", 7): 0.092838,
+    }, abs=0.0000005)
+
+
+def test_frozen_flags_by_support(article):
+    folder, _ = article
+    rates = pd.read_csv(folder / "flag_rates_by_support.csv")
+    qe = rates[rates.dataset == "quicext25"].set_index(["model_name", "below_ten"])
+    assert qe.flagged.sum() == 210
+    assert qe.evaluable.sum() == 1587
+    for model, low, other in [
+        ("lightgbm", (45, 89), (14, 347)),
+        ("logistic_regression", (18, 130), (1, 167)),
+        ("random_forest", (32, 42), (57, 380)),
+        ("xgboost", (27, 74), (16, 358)),
+    ]:
+        for below, expected in [(True, low), (False, other)]:
+            row = qe.loc[(model, below), :]
+            assert (row.flagged, row.evaluable) == expected
+            assert row.rate == pytest.approx(expected[0] / expected[1])
 
 
 def test_sensitivity_points_and_periods(article):
@@ -127,7 +191,14 @@ def test_fixed_support_and_equal_count_contrasts(article):
 
 def test_distinct_psi_panels_and_flag_rates(article):
     folder, (_, _, psi, monitor) = article
-    support, fixed = [ax.images[0].get_array() for ax in psi.axes[:2]]
+    assert all(not ax.images for ax in psi.axes)
+    assert all(not m.get_rasterized() for ax in psi.axes for m in ax.collections)
+    assert [tick.get_text() for tick in psi.axes[0].get_yticklabels()].count(
+        "Timing and round-trip count"
+    ) == 3
+    support, fixed = [
+        ax.collections[0].get_array().reshape(9, -1) for ax in psi.axes[:2]
+    ]
     assert support.shape == (9, 4) and fixed.shape == (9, 3)
     assert support[3, :3].round(2).tolist() == [0.55, 0.43, 0.44]
     assert fixed[3, :].round(2).tolist() == [0.21, 0.47, 0.52]
@@ -145,5 +216,7 @@ def test_distinct_psi_panels_and_flag_rates(article):
         assert [line.get_ydata()[2] / 100 for line in ax.lines] == pytest.approx(counts)
     budgets = pd.read_csv(folder / "temporal_budgets.csv")
     small = budgets[budgets.dataset == "quic22"].set_index("cap").loc[10]
+    assert small.fixed_agreement == pytest.approx(0.783892, abs=1e-6)
+    assert (budgets.agreement > budgets.fixed_agreement).sum() == 4
     assert small.attainment == pytest.approx(1051 / 1163)
     assert small.kappa == pytest.approx(0.4896, abs=0.0001)

@@ -101,7 +101,7 @@ fig.legend(
     bbox_to_anchor=(0.5, -0.02),
 )
 
-fig.suptitle("Hypothetical example: similar macro-F1, different feature rankings", fontsize=10)
+fig.suptitle("Hypothetical example", fontsize=9)
 fig.tight_layout(rect=(0, .055, 1, 1), pad=.65)
 plt.savefig(args.output, bbox_inches="tight", metadata={"CreationDate": None, "ModDate": None})
 plt.close()

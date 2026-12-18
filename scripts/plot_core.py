@@ -11,6 +11,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+import yaml
 from matplotlib.colors import LinearSegmentedColormap
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -89,10 +90,12 @@ def common_panel(frame, minimum):
 def temporal_budgets():
     budgets = pd.read_csv(E / "monitor/results/tables/monitor_budget_summary.csv")
     budgets = budgets[
-        (budgets.percentile == 80)
-        & (budgets.threshold_policy == "recalibrated_at_budget")
-        & (budgets.evaluation_scope == "temporal_shift")
+        (budgets.percentile == 80) & (budgets.evaluation_scope == "temporal_shift")
     ]
+    fixed = budgets[budgets.threshold_policy == "fixed_full_budget"].set_index(
+        ["dataset_id", "budget_per_class"], verify_integrity=True
+    )
+    budgets = budgets[budgets.threshold_policy == "recalibrated_at_budget"]
     counts = pd.read_csv(
         E / "monitor/results/tables/monitor_budget_effective_support.csv"
     )
@@ -127,6 +130,9 @@ def temporal_budgets():
                 dict(
                     dataset=ds,
                     cap=t.budget_per_class,
+                    fixed_agreement=fixed.loc[
+                        (ds, t.budget_per_class), "decision_agreement_mean"
+                    ],
                     agreement=t.decision_agreement_mean,
                     kappa=(t.decision_agreement_mean - expected) / (1 - expected),
                     attainment=support.fully_supported_pairs.sum() / n.sum(),
@@ -217,15 +223,21 @@ def support_rows():
             entry = fixed.loc[(ds, minimum), :]
             # Each eligible model-application combination contributes nine pairs per protocol.
             n, remainder = divmod(int(entry.S2_rows), 9)
-            require(not remainder and entry.S2_rows == entry.S3_rows
-                    and entry.S2_pairs == entry.S3_pairs == 36, "Incomplete fixed cohort")
+            require(
+                not remainder
+                and entry.S2_rows == entry.S3_rows
+                and entry.S2_pairs == entry.S3_pairs == 36,
+                "Incomplete fixed cohort",
+            )
             cells.append(str(n))
             for score in ("edi", "rank_only"):
                 value = entry[score]
                 if used is not None:
                     row = medians.loc[(ds, str(used), score), :]
-                    require(row.draws == 100 and np.isclose(row.full_cohort, value),
-                            "Resampling reference differs from fixed cohort")
+                    require(
+                        row.draws == 100 and np.isclose(row.full_cohort, value),
+                        "Resampling reference differs from fixed cohort",
+                    )
                     value = row["median"]
                 cells.append(f"{value:.4f}")
         if used == 5:
@@ -239,7 +251,7 @@ def budget_rows(budgets):
     for ds, group in budgets.groupby("dataset", sort=False):
         for j, v in enumerate(group.itertuples()):
             lines.append(
-                f"{DS[ds] if not j else ''} & {v.cap} & {v.agreement:.1%} & {v.kappa:.3f} & {v.attainment:.1%}".replace(
+                f"{DS[ds] if not j else ''} & {v.cap} & {v.fixed_agreement:.1%} & {v.agreement:.1%} & {v.kappa:.3f} & {v.attainment:.1%}".replace(
                     "%", r"\%"
                 )
                 + r" \\"
@@ -316,6 +328,10 @@ def require(valid, message):
 
 def collect(destination):
     summaries, sensitivity, flags, panels = {}, {}, {}, []
+    calendar = yaml.safe_load(
+        (ROOT / "configs/experiments/temporal_splits.yaml").read_text()
+    )
+    matches, gap_contrasts, support_rates = [], [], []
     expected = pd.read_csv(E / "monitor/monitor_percentile_summary.csv")
     for ds in DS:
         folder = E / "core" / f"{ds}_ediq95/results/tables"
@@ -353,6 +369,8 @@ def collect(destination):
             rho.groupby(level=[0, 1]).median().median(),
         )
         if "S3" in means.index:
+            matches.append(shared_months(fits, ds, calendar))
+            gap_contrasts.append(equal_gap_contrasts(frame, ds, calendar))
             norm = pd.read_csv(folder / "edi_normalization_sensitivity.csv")
             pairs = (
                 norm.query("method == 'shap'")
@@ -384,6 +402,13 @@ def collect(destination):
                 f"Undefined threshold: {ds} at percentile {pct}",
             )
             held["hit"] = held.edi > threshold
+            if pct == 80:
+                frozen = held.loc[held.protocol == "S2"]
+                grouped = frozen.groupby(
+                    ["model_name", frozen.support.lt(10).rename("below_ten")]
+                ).hit.agg(flagged="sum", evaluable="size")
+                grouped["rate"] = grouped.flagged / grouped.evaluable
+                support_rates.append(grouped.reset_index().assign(dataset=ds))
             rates = held.groupby("protocol").hit.agg(["sum", "size"])
             rates["missing"] = (
                 50 * held.drop_duplicates(PAIR).groupby("protocol").size()
@@ -408,53 +433,142 @@ def collect(destination):
                     f"Denominator mismatch: {ds} at percentile {pct}",
                 )
         print(flags[ds, 80].to_string())
-    return summaries, sensitivity, flags, pd.concat(panels, ignore_index=True)
-
-
-def protocol_figure(means, out):
-    fig, axes = plt.subplots(1, 2, figsize=(7, 2.48))
-    fig.subplots_adjust(wspace=0.25, top=0.77, bottom=0.13, left=0.068, right=0.99)
-    for ax, field, title, ymax in zip(
-        axes, ["f1", "edi"], ["(a) Mean macro-F1", "(b) Mean SHAP EDI"], [1, 0.30]
-    ):
-        for j, label in enumerate(["S1", "S2", "S3"]):
-            for i, ds in enumerate(DS):
-                if label not in means[ds].index:
-                    continue
-                x = i + (j - (len(means[ds]) - 1) / 2) * 0.25
-                val = means[ds].loc[label, field]
-                ax.bar(
-                    x,
-                    val,
-                    width=0.228,
-                    color=COLORS[j],
-                    edgecolor="white",
-                    lw=0.3,
-                    hatch=["", "///", ".."][j],
-                    label=(
-                        ["S1: Within period", "S2: Frozen", "S3: Retrained"][j]
-                        if i == 0
-                        else None
-                    ),
-                )
-                ax.text(
-                    x,
-                    val + 0.026 * ymax,
-                    f"{val:.3f}",
-                    ha="center",
-                    va="bottom",
-                    fontsize=7.6,
-                    rotation=90,
-                )
-        ax.set_xticks(range(3), list(DS.values()))
-        ax.set_xlim(-0.52, 2.46)
-        ax.set_ylim(0, ymax)
-        ax.set_title(title)
-        ax.grid(axis="y", lw=0.45, color=".86")
-        ax.tick_params(axis="x", length=0)
-    fig.legend(
-        *axes[0].get_legend_handles_labels(), loc="upper center", ncol=3, frameon=False
+    pd.concat(gap_contrasts).to_csv(destination / "equal_gap_contrasts.csv", index=False)
+    pd.concat(support_rates).to_csv(destination / "flag_rates_by_support.csv", index=False)
+    return (
+        summaries,
+        sensitivity,
+        flags,
+        pd.concat(panels, ignore_index=True),
+        pd.concat(matches, ignore_index=True),
     )
+
+
+def monthly_schedule(dataset, calendar):
+    key = {"tls_year22": "tls", "quicext25": "quicext"}[dataset]
+    s3 = calendar["S3_rolling_window"][key]
+    if key == "tls":
+        s3 = s3["clean"]
+    return {
+        c["config_id"]: c
+        for schedule in (calendar["S2_forward_time"][key], s3)
+        for c in schedule["configurations"]
+    }
+
+
+def equal_gap_contrasts(frame, dataset, calendar):
+    """Compare S3 with S2 at equal elapsed months, not necessarily equal dates."""
+    schedule = monthly_schedule(dataset, calendar)
+
+    def month(period):
+        unit, year, number = period.split("-")
+        require(unit == "M" and 1 <= int(number) <= 12, f"Invalid month: {period}")
+        return 12 * int(year) + int(number)
+
+    metrics = ["edi", "rank_drift", "retained"]
+    selected = frame.loc[frame.protocol_id.str.startswith(("S2", "S3"))]
+    pairs = selected.groupby(
+        PAIR + ["config_id_t1", "config_id_t2"], as_index=False
+    )[metrics].mean()
+    gaps = []
+    for pair in pairs.itertuples():
+        start = schedule[pair.config_id_t1]
+        end = schedule[pair.config_id_t2]["test_period"]
+        if pair.protocol_id.startswith("S2"):
+            reference, = start["train_periods"]
+        else:
+            reference = start["test_period"]
+        gaps.append(month(end) - month(reference))
+    pairs["gap_months"] = gaps
+    require(pairs.gap_months.gt(0).all(), f"Nonpositive gap: {dataset}")
+    pairs["protocol"] = pairs.protocol_id.str[:2]
+    grouped = pairs.groupby(["gap_months", "model_name", "protocol"])
+    means = grouped[metrics].mean().unstack()
+    counts = grouped.size().unstack()
+    common = counts.groupby(level="gap_months").sum().gt(0).all(axis=1)
+    counts = counts.loc[common[common].index, :]
+    require(
+        not counts.empty and counts.notna().all().all()
+        and counts.groupby(level="gap_months").size().eq(4).all(),
+        f"Incomplete model comparisons at common gaps: {dataset}",
+    )
+    difference = means.xs("S3", level=1, axis=1) - means.xs("S2", level=1, axis=1)
+    return difference.loc[counts.index].assign(
+        dataset=dataset, s2_pairs=counts.S2.astype(int), s3_pairs=counts.S3.astype(int)
+    ).reset_index()
+
+
+def shared_months(fits, dataset, calendar):
+    """Pair macro-F1 by test month, model and seed, not by flow identity."""
+    schedule = monthly_schedule(dataset, calendar)
+    periods = {key: c["test_period"] for key, c in schedule.items()}
+    data = fits.loc[fits.protocol_id.str.startswith(("S2", "S3"))].copy()
+    data["period"] = data.config_id.map(periods)
+    require(data.period.notna().all(), f"Missing test periods for {dataset}")
+    data["protocol"] = data.protocol_id.str[:2]
+    paired = data.pivot(
+        index=["period", "model_name", "seed"], columns="protocol", values="macro_f1"
+    )
+    common = paired.groupby(level="period").count().gt(0).all(axis=1)
+    paired = paired.loc[
+        paired.index.get_level_values("period").isin(common[common].index)
+    ]
+    require(
+        paired.notna().all().all()
+        and paired.groupby(level="period").size().eq(12).all(),
+        f"Incomplete model and seed matches for {dataset}",
+    )
+    paired["difference"] = paired.S3 - paired.S2
+    paired["dataset"] = dataset
+    return paired.reset_index()
+
+
+def protocol_figure(matches, out):
+    """Plot the change in macro-F1 for each model in shared test months."""
+    panels = [
+        ("tls_year22", "M-2022-8", "Aug 2022"),
+        ("tls_year22", "M-2022-10", "Oct 2022"),
+        ("quicext25", "M-2025-1", "Jan 2025"),
+    ]
+    models = ["xgboost", "lightgbm", "random_forest", "logistic_regression"]
+    require(
+        set(zip(matches.dataset, matches.period))
+        == {(ds, period) for ds, period, _ in panels},
+        "Unexpected shared test months",
+    )
+    fig, axes = plt.subplots(1, 3, figsize=(7, 2.07), sharey=True)
+    fig.subplots_adjust(left=0.15, right=0.99, top=0.79, bottom=0.27, wspace=0.15)
+    y = np.arange(len(models))
+    for ax, (ds, period, label) in zip(axes, panels):
+        part = matches[(matches.dataset == ds) & (matches.period == period)]
+        values = part.pivot(
+            index="model_name", columns="seed", values="difference"
+        ).loc[models]
+        require(
+            values.shape == (4, 3) and values.notna().all().all(),
+            "Incomplete seed panel",
+        )
+        means = values.mean(axis=1)
+        ax.axvline(0, color="#4a4a4a", lw=0.8)
+        ax.errorbar(
+            means, y, xerr=np.vstack([means - values.min(axis=1), values.max(axis=1) - means]),
+            fmt="none", ecolor=COLORS[0], elinewidth=1.15, capsize=2.3, capthick=0.95,
+        )
+        ax.scatter(means, y, color="#17263d", marker="D", s=9, zorder=3)
+        for i, mean in enumerate(means):
+            ax.text(0.332, i, f"{mean:+.3f}", ha="right", va="center", fontsize=7.4)
+        ax.set_title(f"{DS[ds]}\n{label}", fontsize=8.5, pad=5)
+        ax.set_xlim(-0.068, 0.338)
+        ax.set_xticks([-0.05, 0, 0.1, 0.2], [r"$-0.05$", "0", "0.1", "0.2"])
+        ax.tick_params(axis="x", labelsize=7)
+        ax.set_yticks(
+            y, ["XGBoost", "LightGBM", "Random Forest", "Logistic regression"]
+        )
+        ax.tick_params(axis="y", length=0, labelsize=7.5)
+        ax.grid(axis="x", color="0.88", lw=0.55)
+        ax.spines["left"].set_visible(False)
+    axes[0].set_ylim(3.5, -0.5)
+    fig.supxlabel("Difference in macro-F1 (retrained S3 minus frozen S2)", fontsize=8.5)
     return save(fig, 4, out)
 
 
@@ -588,7 +702,7 @@ def associations(out):
     fig, axes = plt.subplots(
         1, 2, figsize=(7.03, 3.22), gridspec_kw={"width_ratios": [4, 3]}
     )
-    fig.subplots_adjust(left=0.315, right=0.99, top=0.83, bottom=0.17, wspace=0.12)
+    fig.subplots_adjust(left=0.4, right=0.99, top=0.83, bottom=0.17, wspace=0.12)
     cmap = LinearSegmentedColormap.from_list("rank", ["#ab4920", "#fffdf7", "#134c75"])
     cmap.set_bad("#e9edf1")
     for j, (ax, cols, heading) in enumerate(
@@ -599,7 +713,16 @@ def associations(out):
         )
     ):
         matrix = summary.reindex(index)[cols].to_numpy()
-        img = ax.imshow(matrix, aspect="auto", vmin=-1, vmax=1, cmap=cmap)
+        img = ax.pcolormesh(
+            np.arange(len(cols) + 1) - 0.5,
+            np.arange(len(index) + 1) - 0.5,
+            matrix,
+            vmin=-1,
+            vmax=1,
+            cmap=cmap,
+            rasterized=False,
+        )
+        ax.invert_yaxis()
         ax.set_title(heading, pad=20)
         ax.set_xticks(
             range(len(cols)), cols if j == 0 else ["Broad", "Matched", "Correct"]
@@ -607,7 +730,8 @@ def associations(out):
         ax.xaxis.tick_top()
         ax.set_yticks(
             range(9),
-            ["Size/volume", "Timing", "Transport state"] * 3 if j == 0 else [""] * 9,
+            ["Size/volume", "Timing and round-trip count", "Transport state"] * 3
+            if j == 0 else [""] * 9,
         )
         ax.tick_params(axis="both", length=0)
         for edge in ax.spines.values():
@@ -637,7 +761,11 @@ def associations(out):
             fontsize=8,
         )
     cax = fig.add_axes([0.33, 0.077, 0.47, 0.026])
-    fig.colorbar(img, cax=cax, orientation="horizontal", ticks=[-1, -0.5, 0, 0.5, 1])
+    bar = fig.colorbar(
+        img, cax=cax, orientation="horizontal", ticks=[-1, -0.5, 0, 0.5, 1]
+    )
+    bar.solids.set_rasterized(False)
+    bar.solids.set_edgecolor("face")
     cax.tick_params(length=2, pad=1, labelsize=7)
     fig.text(0.31, 0.089, r"Spearman $\rho$", va="center", ha="right")
     summary.to_csv(out / "tables/psi_correlations.csv")
@@ -652,7 +780,7 @@ def tables(means, flags, panels, budgets, out):
                 continue
             v = means[ds].loc[p]
             protocol.append(
-                f"{name if p == 'S1' else ''} & {p} & {v.edi:.4f} & "
+                f"{name if p == 'S1' else ''} & {p} & {v.f1:.3f} & {v.edi:.4f} & "
                 + f"{v.rank_drift:.4f} & {v.retained:.2f}"
                 + r" \\"
             )
@@ -664,7 +792,7 @@ def tables(means, flags, panels, budgets, out):
             v = flags[ds, 80].loc[p]
             cells.append(
                 f"{v['sum']:,.0f}/{v['size']:,.0f} [{v.missing:.0f}] "
-                + rf"({v.fraction*100:.1f}\%)"
+                + rf"({v.fraction * 100:.1f}\%)"
             )
         monitor.append(" & ".join(cells) + r" \\")
         if ds != "quic22":
@@ -685,7 +813,8 @@ def build_displays(destination):
     (destination / "figures").mkdir(parents=True, exist_ok=True)
     out = destination / "tables"
     out.mkdir(parents=True, exist_ok=True)
-    means, deltas, flags, panels = collect(out)
+    means, deltas, flags, panels, matches = collect(out)
+    matches.to_csv(out / "shared_test_months.csv", index=False)
     budgets = temporal_budgets()
     panels.to_csv(out / "periods_and_contrasts.csv", index=False)
     budgets.to_csv(out / "temporal_budgets.csv", index=False)
@@ -698,7 +827,7 @@ def build_displays(destination):
     )
     tables(means, flags, panels, budgets, out)
     return (
-        protocol_figure(means, destination),
+        protocol_figure(matches, destination),
         contrasts(deltas, destination),
         associations(destination),
         monitor(flags, destination),

@@ -199,8 +199,8 @@ def article_tables(tables, references):
         pi.append(" & ".join(global_scores) + r" \\")
     lines = [r"\begin{tabular}{@{}lccc@{}}", r"\toprule",
              r"\textbf{Dataset} & \textbf{S1} & \textbf{S2} & \textbf{S3} \\", r"\midrule",
-             r"\multicolumn{4}{l}{\emph{SHAP: evaluable / expected class comparisons}}\\",
-             *shap, r"\midrule", r"\multicolumn{4}{l}{\emph{PI: mean rank-only drift}}\\",
+             r"\multicolumn{4}{l}{\emph{SHAP: evaluable / possible application comparisons}}\\",
+             *shap, r"\midrule", r"\multicolumn{4}{l}{\emph{Global PI: mean rank-only drift (0 to 1)}}\\",
              *pi, r"\bottomrule", r"\end{tabular}"]
     (tables / "core_coverage.tex").write_text("\n".join(lines) + "\n", encoding="ascii")
 

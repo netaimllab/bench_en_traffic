@@ -42,15 +42,15 @@
     font=\scriptsize\bfseries, text=black!70,
   },
 ]
-\node[dataset] (tls) at (0, 0.8) {TLS-Year22\\{\scriptsize 9 mo., 53 feat.}};
+\node[dataset] (tls) at (0, 0.92) {TLS-Year22\\{\scriptsize 9 mo., 53 feat.}};
 \node[dataset] (qe)  at (0, 0)   {QUICEXT-25\\{\scriptsize 12 mo., 43 feat.}};
-\node[dataset] (q22) at (0,-0.8) {QUIC22\\{\scriptsize 4 wk., 43 feat.}};
+\node[dataset] (q22) at (0,-0.92) {QUIC22\\{\scriptsize 4 wk., 43 feat.}};
 \begin{scope}[on background layer]
   \node[group, fit=(tls)(qe)(q22), label={[headingfont]above:Datasets}] (dg) {};
 \end{scope}
-\node[process] (s1) at (3.2, 0.8) {S1: Within period\\{\scriptsize Repeated fits}};
-\node[process] (s2) at (3.2, 0)   {S2: Frozen\\{\scriptsize Later traffic}};
-\node[process] (s3) at (3.2,-0.8) {S3: Retrained\\{\scriptsize TLS and QUICEXT-25}};
+\node[process] (s1) at (3.2, 0.92) {S1: Within period\\{\scriptsize Two fits, one period}};
+\node[process] (s2) at (3.2, 0)   {S2: Frozen\\{\scriptsize One fit, two periods}};
+\node[process] (s3) at (3.2,-0.92) {S3: Retrained\\{\scriptsize Two fits, two periods}};
 \begin{scope}[on background layer]
   \node[group, fit=(s1)(s2)(s3), label={[headingfont]above:Temporal Protocols}] (pg) {};
 \end{scope}
@@ -61,8 +61,8 @@
 \begin{scope}[on background layer]
   \node[group, fit=(xgb)(lgb)(rf)(lr), label={[headingfont]above:Models}] (mg) {};
 \end{scope}
-\node[process] (shap) at (8.5, 0.4)  {SHAP\\{\scriptsize S1/S2/S3}};
-\node[process] (pi)   at (8.5,-0.4)  {Perm.\ Imp.\\{\scriptsize S1/S3}};
+\node[process] (shap) at (8.5, 0.45)  {SHAP\\{\scriptsize S1/S2/S3}};
+\node[process] (pi)   at (8.5,-0.45)  {Perm.\ Imp.\\{\scriptsize S1/S3}};
 \begin{scope}[on background layer]
   \node[group, fit=(shap)(pi), label={[headingfont]above:Explainers}] (eg) {};
 \end{scope}
@@ -74,9 +74,9 @@
 \begin{scope}[on background layer]
   \node[group, fit=(tko)(rho)(sign)(w1)(edi), label={[headingfont]above:Stability Metrics}] (smg) {};
 \end{scope}
-\node[output] (stats) at (14, 0.8) {Protocol contrasts};
-\node[output] (coverage) at (14, 0) {Class coverage};
-\node[output] (recom) at (14,-0.8) {Feature shifts\\and flags};
+\node[output] (stats) at (14, 0.92) {Protocol contrasts};
+\node[output] (coverage) at (14, 0) {Application coverage};
+\node[output] (recom) at (14,-0.92) {Feature shifts\\and flags};
 \begin{scope}[on background layer]
   \node[group, fit=(stats)(recom), label={[headingfont]above:Outputs}] (og) {};
 \end{scope}
@@ -86,7 +86,7 @@
 \draw[arrow] (eg.east) -- (smg.west);
 \draw[arrow] (smg.east) -- (og.west);
 \node[font=\footnotesize, text=black, anchor=north] at (7, -2.0) {
-  252 classifier runs; 11{,}835 class-level SHAP comparisons and 156 global PI comparisons
+  252 classifier runs; 11{,}835 application-level SHAP comparisons and 156 global PI comparisons
 };
 \end{tikzpicture}
 \end{document}

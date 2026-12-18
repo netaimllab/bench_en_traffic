@@ -50,7 +50,12 @@ def main():
             and np.allclose(ranges, screens.aggregate_seed_range_at_16.reindex(ranges.index),
                             atol=1e-10, rtol=0)):
         raise ValueError("pilot agreement mismatch")
-    agreement.join(screens).to_csv(tables / "common_output_pilot.csv")
+    fixed = approximation[approximation.comparison.eq("seed_pairs_at_16")]
+    seeds = fixed.groupby("model").tko.agg(
+        seed_pairs_16="size", seed_agree_16=lambda a: (a >= .90).sum())
+    if not seeds.index.equals(agreement.index) or not seeds.seed_pairs_16.eq(24).all():
+        raise ValueError("Incomplete seed comparisons at 16 cycles")
+    agreement.join(seeds).join(screens).to_csv(tables / "common_output_pilot.csv")
     draws = pd.read_csv(E / "sampling/replicate_contrasts.csv")
     summaries = pd.read_csv(E / "sampling/resampling_summary.csv")
     if len(summaries) != 100 or len(draws) != 4000:
