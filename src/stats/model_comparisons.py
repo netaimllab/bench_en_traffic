@@ -82,15 +82,13 @@ def paired_model_comparisons(
     seed: int = 42,
     exact_max_pairs: int = 16,
 ) -> pd.DataFrame:
-    """Compare models on pairwise-common classes using configs as descriptive summaries.
+    """Compare two models only on applications that both can evaluate.
 
-    For each model pair, EDI rows are aligned by temporal configuration,
-    seed pair, and class. Common-class differences are averaged within each
-    seed pair and then across seed pairs in a configuration. This keeps the
-    temporal configuration pair as a summary unit without allowing
-    model-specific correct-class coverage to change the comparison target.
+    Match each application by temporal configuration and seed pair.
+    Average differences within each seed pair, then average the seed pairs
+    for each configuration.
     """
-    # Legacy test-tuning arguments are retained for call compatibility only.
+    # The descriptive comparison does not use permutation test settings.
     required = {*PAIR_MATCH_COLUMNS, "model_name", metric_col}
     missing = sorted(required - set(stability.columns))
     if missing:

@@ -1,4 +1,4 @@
-analysis_version: tnsm-r2-v2
+analysis_version: benchmark-v2
 require_resource_telemetry: true
 dataset_config: configs/datasets/quic22.yaml
 temporal_protocol_path: configs/experiments/temporal_splits.yaml

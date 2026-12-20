@@ -1,4 +1,4 @@
-"""Rebuild numerical tables, the support analysis, and publication artwork."""
+"""Rebuild the tables, flow-count comparisons and figures from saved results."""
 import argparse
 import json
 import shutil
@@ -21,7 +21,7 @@ OUT = ROOT / "build"
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--diagrams", action="store_true", help="Also compile Figures 2-3 with pdflatex")
-    parser.add_argument("--out", type=Path, default=OUT, help="Destination for all rebuilt outputs")
+    parser.add_argument("--out", type=Path, default=OUT, help="Directory for the rebuilt tables and figures")
     args = parser.parse_args()
     out = args.out.resolve()
     subprocess.run([sys.executable, ROOT / "scripts/verify.py"], check=True)
@@ -49,7 +49,7 @@ def main():
                             atol=1e-10, rtol=0)
             and np.allclose(ranges, screens.aggregate_seed_range_at_16.reindex(ranges.index),
                             atol=1e-10, rtol=0)):
-        raise ValueError("pilot agreement mismatch")
+        raise ValueError("Common-output ranking agreement differs from the saved results.")
     fixed = approximation[approximation.comparison.eq("seed_pairs_at_16")]
     seeds = fixed.groupby("model").tko.agg(
         seed_pairs_16="size", seed_agree_16=lambda a: (a >= .90).sum())
@@ -70,7 +70,7 @@ def main():
         observed = [len(v), v.min(), v.quantile(.05), v.median(), v.quantile(.95), v.max(), (v > 0).mean()]
         expected = [row.draws, row.minimum, row.p05, row.median, row.p95, row.maximum, row.fraction_positive]
         if not np.allclose(observed, expected, atol=1e-10, rtol=0):
-            raise ValueError("resampling summary mismatch")
+            raise ValueError("The resampling summary differs from the individual draws.")
     subprocess.run([sys.executable, ROOT / "figures/motivation.py", "--output",
                     figures / "Figure_1.pdf"], check=True)
     build_sensitivity(out)
@@ -82,7 +82,7 @@ def main():
             subprocess.run(["pdflatex", "-interaction=nonstopmode", "-halt-on-error",
                             str(ROOT / "figures" / f"Figure_{n}.tex")], cwd=figures, check=True,
                            stdout=subprocess.DEVNULL)
-    print(f"Rebuilt tables and artwork under {out}")
+    print(f"Rebuilt tables and figures in {out}")
 
 
 if __name__ == "__main__":

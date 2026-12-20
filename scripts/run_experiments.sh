@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Linux full-data route. No stage is started unless expressly named.
+# Run one stage at a time: export, train, calibrate or monitor.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1

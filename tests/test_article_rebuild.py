@@ -100,15 +100,25 @@ def test_protocol_means_and_shared_months(article):
         group = matched[matched.period == period]
         assert group.difference.mean() == pytest.approx(expected, abs=1e-6)
         assert (group.difference > 0).sum() == positive
-        means_by_model = (
+        stats = (
             group.groupby("model_name")
-            .difference.mean()
+            .difference.agg(["mean", "min", "max"])
             .loc[["xgboost", "lightgbm", "random_forest", "logistic_regression"]]
         )
         assert min(ax.get_xticks()) < 0
-        assert ax.collections[1].get_offsets()[:, 0].tolist() == pytest.approx(
-            means_by_model.tolist()
-        )
+        segments = [s for collection in ax.collections for s in collection.get_segments()]
+        ticks = [s for s in segments if s[0, 1] != s[1, 1]]
+        ranges = [s for s in segments if s[0, 1] == s[1, 1]]
+        for i, (values, tick, line, label) in enumerate(
+            zip(stats.itertuples(index=False, name=None), ticks, ranges, ax.texts, strict=True)
+        ):
+            mean, low, high = values
+            assert tick[0, 1] < i < tick[1, 1]
+            assert tick[:, 0].tolist() == pytest.approx([mean, mean])
+            assert line[:, 1].tolist() == [i, i]
+            assert line[:, 0].tolist() == pytest.approx([low, high])
+            assert ax.get_xlim()[0] <= low <= high <= ax.get_xlim()[1]
+            assert label.get_text() == f"{mean:+.3f} [{low:+.3f}, {high:+.3f}]"
 
 
 def test_equal_elapsed_months(article):

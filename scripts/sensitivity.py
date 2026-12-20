@@ -1,4 +1,4 @@
-"""Reconstruct the calendar, support, training-overlap and ranking sensitivity results."""
+"""Check how timing, sample size and training flows affect drift and rankings."""
 import json
 from pathlib import Path
 
@@ -24,7 +24,7 @@ def require(test, reason):
 
 
 def rank_correlations(x, y, n_train, n_test):
-    """Correlate ranks before and after linear projection on both ranked counts."""
+    """Correlate ranks before and after adjusting for the ranks of both flow counts."""
     a = np.column_stack([rankdata(v, method="average") for v in (x, y, n_train, n_test)])
     require(np.isfinite(a).all(), "Undefined inputs to the support adjustment")
     design = np.column_stack([np.ones(len(a)), a[:, 2:]])

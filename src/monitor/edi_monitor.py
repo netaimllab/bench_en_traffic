@@ -1,8 +1,7 @@
 """Calibrate and evaluate Explanation Drift Index (EDI) alert thresholds.
 
-Calibration rows must be disjoint from validation and temporal-evaluation rows.
-The monitor reports threshold-response curves and benchmark exceedance rates.
-It does not treat benchmark protocols as labeled operational incidents.
+Use separate data for calibration and evaluation. A flag means that EDI
+exceeds a threshold, not that an operational incident occurred.
 """
 
 from __future__ import annotations
@@ -159,7 +158,7 @@ def build_evaluation_rows(
     metric: str = "edi",
     require_disjoint: bool = True,
 ) -> pd.DataFrame:
-    """Build disjoint baseline-validation and temporal-shift evaluation rows."""
+    """Separate held-out S1 comparisons from S2 and S3 comparisons."""
     _require_columns(stability_df, ["dataset_id", "model_name", "method", "protocol_id", metric])
     method_rows = stability_df[
         (stability_df["method"].astype(str) == method) & stability_df[metric].notna()
@@ -204,7 +203,7 @@ def evaluate_alerts(
     method: str = "shap",
     metric: str = "edi",
 ) -> pd.DataFrame:
-    """Evaluate per-protocol threshold exceedance without inferential intervals."""
+    """Report how often EDI exceeds the threshold in each protocol."""
     _require_columns(stability_df, ["dataset_id", "model_name", "protocol_id", metric])
     evaluation = stability_df.copy()
     if "method" in evaluation.columns:
@@ -270,11 +269,10 @@ def benchmark_exceedance_summary(
     *,
     metric: str = "edi",
 ) -> pd.DataFrame:
-    """Summarize threshold exceedance burden by benchmark evaluation scope.
+    """Compare the held-out S1 flag rate with the combined S2 and S3 rate.
 
-    S1 validation rows estimate held-out baseline burden, while S2/S3 rows
-    quantify exceedance under temporal shift. The scopes are not operational
-    incident labels, so classification metrics are deliberately not computed.
+    These groups do not label real incidents, so the rates do not measure
+    detection accuracy.
     """
     rows: list[dict[str, object]] = []
     for _, threshold_row in thresholds_df.iterrows():

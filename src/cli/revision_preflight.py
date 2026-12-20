@@ -87,15 +87,15 @@ def _sha256(path: Path) -> str:
 
 def _validate_output_root(raw_output_root: Any) -> Path:
     if raw_output_root is None:
-        raise ValueError("Revision configs must declare output_root")
+        raise ValueError("Set output_root in the experiment configuration.")
     relative = Path(str(raw_output_root))
     if relative.is_absolute():
-        raise ValueError("Revision output_root must be repository-relative")
+        raise ValueError("Use a path relative to the repository root for output_root.")
     try:
         relative.relative_to(REQUIRED_OUTPUT_PREFIX)
     except ValueError as exc:
         raise ValueError(
-            f"Revision output_root must be below {REQUIRED_OUTPUT_PREFIX}/, got {relative}"
+            f"Set output_root to a directory under {REQUIRED_OUTPUT_PREFIX}/, got {relative}"
         ) from exc
     resolved = (REPOSITORY_ROOT / relative).resolve()
     resolved.relative_to(REPOSITORY_ROOT.resolve())
@@ -113,7 +113,7 @@ def _validate_feature_schema(dataset: dict[str, Any]) -> dict[str, Any]:
     include = [str(value) for value in policy.get("include", [])]
     exclude = [str(value) for value in policy.get("exclude", [])]
     if not include:
-        raise ValueError("Revision datasets require an explicit feature_policy.include")
+        raise ValueError("List the input features in feature_policy.include.")
     if set(include).intersection(exclude):
         raise ValueError("Feature include/exclude policies overlap")
     if "ID" in include or str(dataset.get("id_col", "sample_id")) in include:
@@ -157,7 +157,7 @@ def _validate_feature_schema(dataset: dict[str, Any]) -> dict[str, Any]:
 def _validate_label_profile(dataset: dict[str, Any], *, parquet_rows: int) -> dict[str, Any]:
     policy = dataset.get("label_policy", {}) or {}
     if str(policy.get("name", "")) != "reference-period-fixed-v1":
-        raise ValueError("Revision datasets require reference-period-fixed-v1 labels")
+        raise ValueError("Use reference-period-fixed-v1 labels for this benchmark.")
     expected_classes = int(policy.get("expected_classes", 0))
     expected_periods = [str(value) for value in policy.get("expected_periods", [])]
     if expected_classes <= 1 or not expected_periods:
@@ -302,7 +302,7 @@ def _validate_label_profile(dataset: dict[str, Any], *, parquet_rows: int) -> di
             time_basis = str(timestamp_policy.get("time_basis", "UTC")).upper()
             if time_basis != "UTC":
                 raise ValueError(
-                    "Revision timestamp period-boundary validation currently requires UTC"
+                    "Use UTC for the period boundary checks."
                 )
             period_bounds_report = _validate_period_timestamp_bounds(
                 period_timestamp_ranges,
@@ -445,11 +445,11 @@ def run_preflight(config_path: str | Path) -> dict[str, Any]:
     ig_audit_report: dict[str, Any] | None = None
     if "mlp" in model_families:
         if not bool(explain_cfg.get("enable_integrated_gradients", False)):
-            raise ValueError("MLP revision experiments must enable Integrated Gradients")
+            raise ValueError("Enable Integrated Gradients for the MLP experiment.")
         if int(explain_cfg.get("integrated_gradients_steps", 0)) < 2:
             raise ValueError("Integrated Gradients requires at least two configured steps")
         if int(experiment.get("manifest_min_per_class", 0)) < 1:
-            raise ValueError("MLP revision experiments must reserve each available class")
+            raise ValueError("Reserve samples for each available class in the MLP experiment.")
         gates = experiment.get("integrated_gradients_audit", {}) or {}
         required_gates = {
             "max_mean_completeness_error",

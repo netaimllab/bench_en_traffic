@@ -18,22 +18,22 @@ def _normalize_shap_shape(values: Any, n_samples: int, n_features: int = 0) -> n
 
     arr = np.asarray(values)
     if arr.ndim == 2:
-        return arr  # (n_samples, n_features) — binary or single-output
+        return arr  # Single output: (samples, features).
 
     if arr.ndim == 3:
         # Use n_features to disambiguate axis order when available
         if n_features > 0:
             if arr.shape[2] == n_features:
-                # (n_samples, n_classes, n_features) — already correct
+                # The last axis already represents features.
                 return arr
             elif arr.shape[1] == n_features:
                 # Feature axis before the output-class axis.
                 return np.moveaxis(arr, 2, 1)  # -> (n_samples, n_classes, n_features)
             elif arr.shape[0] == n_features:
-                # (n_features, n_samples, n_classes) — unlikely but handle
+                # Move the feature axis from first to last.
                 return np.moveaxis(arr, 0, 2)
 
-        # Fallback: use n_samples to guess
+        # If the feature count is unknown, use the sample count to locate the sample axis.
         if arr.shape[0] == n_samples and arr.shape[1] != n_samples:
             return arr
         elif arr.shape[1] == n_samples and arr.shape[0] != n_samples:

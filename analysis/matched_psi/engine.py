@@ -1,4 +1,4 @@
-"""Compute PSI using reference-derived bins and reproducibly subsample each endpoint."""
+"""Set PSI bins from the reference sample and draw repeatable subsets of each sample."""
 import hashlib
 import json
 import numpy as np

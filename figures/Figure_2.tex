@@ -66,7 +66,7 @@
 \begin{scope}[on background layer]
   \node[group, fit=(shap)(pi), label={[headingfont]above:Explainers}] (eg) {};
 \end{scope}
-\node[metric] (tko)  at (11, 1.1)  {TKO@$k$};
+\node[metric] (tko)  at (11, 1.1)  {TKO@10};
 \node[metric] (rho)  at (11, 0.5)  {Spearman $\rho$};
 \node[metric] (sign) at (11,-0.1)  {Sign Stab.};
 \node[metric] (w1)   at (11,-0.7)  {$W_1$ shift};
@@ -78,7 +78,7 @@
 \node[output] (coverage) at (14, 0) {Application coverage};
 \node[output] (recom) at (14,-0.92) {Feature shifts\\and flags};
 \begin{scope}[on background layer]
-  \node[group, fit=(stats)(recom), label={[headingfont]above:Outputs}] (og) {};
+  \node[group, fit=(stats)(coverage)(recom), label={[headingfont]above:Outputs}] (og) {};
 \end{scope}
 \draw[arrow] (dg.east) -- (pg.west);
 \draw[arrow] (pg.east) -- (mg.west);

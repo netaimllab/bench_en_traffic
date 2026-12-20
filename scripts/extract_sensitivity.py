@@ -110,7 +110,7 @@ def frozen(root, dataset, psi):
 
 
 def example(root):
-    """Reconstruct the existing appnexus example (label 0 in the TLS export)."""
+    """Calculate mean absolute SHAP values for appnexus (TLS label 0)."""
     for window in ("w03", "w05"):
         for seed in (42, 456, 2026):
             rid = f"tls_year22_S3-TLS-CLEAN-{window}__seed{seed}_random_forest_{seed}"
@@ -129,7 +129,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("root", type=Path, help="Calibrated results directory containing *_ediq95")
     parser.add_argument("--psi", type=Path, help="Optional matched PSI checkpoint root")
-    parser.add_argument("--example", action="store_true")
+    parser.add_argument("--example", action="store_true", help="Extract the TLS rankings for Figure 5")
     parser.add_argument("--dataset", choices=["tls_year22", "quicext25", "quic22"])
     args = parser.parse_args()
     if args.example:

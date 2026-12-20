@@ -306,7 +306,7 @@ def export_from_dataset_config(
     use_tcp_features = bool(ces.get("use_tcp_features", False))
     return_other_fields = bool(ces.get("return_other_fields", True))
 
-    # ALL_KNOWN does not accept apps_selection_topx — only pass it for TOPX_KNOWN
+    # Only TOPX_KNOWN accepts apps_selection_topx.
     selection_kwargs: dict[str, Any] = {}
     fixed_known_apps: list[str] = []
     fixed_policy_provenance: dict[str, Any] | None = None
@@ -476,9 +476,7 @@ def export_from_dataset_config(
             feature_path.unlink()
         raise RuntimeError("Export produced no rows; verify period selection and dataset availability")
 
-    # IDs are unique by construction: every period is unique, each DataZoo index
-    # is unique, and the period prefix namespaces indices across periods. Avoid
-    # reloading tens of millions of string IDs solely to re-prove this property.
+    # The period prefix distinguishes DataZoo indices that recur across periods.
     parquet_rows = int(pq.ParquetFile(feature_path).metadata.num_rows)
     if parquet_rows != wrote_rows:
         raise RuntimeError(

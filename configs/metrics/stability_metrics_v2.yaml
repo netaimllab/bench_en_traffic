@@ -3,12 +3,11 @@ primary_tko_k: 10
 
 edi:
   weights: [0.25, 0.25, 0.25, 0.25]
-  # W1 is scaled only from the declared, within-period S1 calibration
-  # configuration. No S2/S3 outcome contributes to the denominator.
+  # Use S1 calibration data only. S2 and S3 do not set the scale.
   w1_reference_quantile: 0.95
   w1_ref95_frozen: null
-  # Frozen from the audited TreeSHAP diagnostic under source fingerprint
-  # 3ea07f1530e836dfbe49d27e1bb2a315f288a1525187534a49d21c7407b1163f.
+  # Initial TLS scale from the TreeSHAP diagnostic. For the final scores,
+  # use the S1 scale in stability_metrics_v3.yaml.
   w1_ref95_frozen_by_dataset:
     tls_year22: 0.11756946474016451
   w1_reference_config_ids_by_dataset:
@@ -23,8 +22,7 @@ stats:
   paired_min_n: 20
   correction: holm_bonferroni
 
-# Only the W1 term varies across these sensitivity analyses;
-# TKO, rho, sign stability, and EDI weights are held fixed.
+# These checks change the W1 scale or omit W1 from the score.
 edi_normalization_configs:
   q90_clip: {method: quantile_clip, quantile: 0.90}
   q95_clip: {method: quantile_clip, quantile: 0.95}

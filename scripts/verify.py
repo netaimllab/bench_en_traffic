@@ -1,4 +1,4 @@
-"""Verify the release and reproduce principal results using only the standard library."""
+"""Check saved benchmark results using only the Python standard library."""
 import csv
 import gzip
 import hashlib
@@ -10,10 +10,22 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 E = ROOT / "evidence"
-EXPECTED = {
-    "tls_year22": (108, 5268, 72, .07585264, .068379, (145, 1181, 1522, 3502)),
-    "quicext25": (96, 4253, 60, .0911784, .089757, (133, 536, 982, 3177)),
-    "quic22": (48, 2314, 24, None, None, (112, 574, 137, 1163)),
+# Counts: classifier runs, SHAP application comparisons, global PI comparisons.
+COUNTS = {
+    "tls_year22": (108, 5268, 72),
+    "quicext25": (96, 4253, 60),
+    "quic22": (48, 2314, 24),
+}
+# EDI and rank-only differences, each calculated from unrounded protocol means.
+CONTRASTS = {
+    "tls_year22": {"S1": (.06468642, .06257187), "S2": (.07585264, .06837878)},
+    "quicext25": {"S1": (.05104960, .05780743), "S2": (.09117840, .08975718)},
+}
+# Flagged and total comparisons for held-out S1, then S2 and S3 combined.
+FLAGS_80 = {
+    "tls_year22": (145, 1181, 1522, 3502),
+    "quicext25": (133, 536, 982, 3177),
+    "quic22": (112, 574, 137, 1163),
 }
 
 
@@ -33,7 +45,7 @@ def core(ds):
     data = rows(p / "stability_metrics.csv")
     shap = [r for r in data if r["method"] == "shap"]
     pi = [r for r in data if r["method"] == "permutation"]
-    fits, nshap, npi, edi_delta, rank_delta, flags = EXPECTED[ds]
+    fits, nshap, npi = COUNTS[ds]
     require((len(performance), len({r["run_id"] for r in performance}), len(shap), len(pi))
             == (fits, fits, nshap, npi), f"{ds}: counts")
     primary = [r for r in shap if r["protocol_id"].startswith("S1")
@@ -50,13 +62,15 @@ def core(ds):
             pair[key].append((score, rank))
         else:
             require(math.isclose(rank, float(r["edi_pi"]), abs_tol=1e-12), f"{ds}: PI EDI")
-    if edi_delta is not None:
-        for i, expected in enumerate((edi_delta, rank_delta)):
-            means = defaultdict(list)
-            for (protocol, _, _, _), items in pair.items():
-                means[protocol[:2]].append(st.mean(v[i] for v in items))
-            diff = st.mean(means["S3"]) - st.mean(means["S2"])
-            require(abs(diff - expected) < 1e-6, f"{ds}: protocol contrast")
+    for i, metric in enumerate(("EDI", "rank-only drift")):
+        means = defaultdict(list)
+        for (protocol, _, _, _), items in pair.items():
+            means[protocol[:2]].append(st.mean(v[i] for v in items))
+        protocols = {"S1", "S2", "S3"} if ds in CONTRASTS else {"S1", "S2"}
+        require(set(means) == protocols, f"{ds}: unexpected protocol coverage")
+        for baseline, expected in CONTRASTS.get(ds, {}).items():
+            diff = st.mean(means["S3"]) - st.mean(means[baseline])
+            require(abs(diff - expected[i]) < 1e-6, f"{ds}: {metric}, S3 minus {baseline}")
     published = {int(float(r["percentile"])): r for r in
                  rows(E / "monitor/monitor_percentile_summary.csv") if r["dataset_id"] == ds}
     require(set(published) == {60, 70, 80, 90, 95}, "monitor percentile grid")
@@ -78,8 +92,11 @@ def core(ds):
               "temporal_shift_exceedances", "temporal_shift_pairs")
     for percentile, counts in all_counts.items():
         require(counts == [int(published[percentile][f]) for f in fields], f"{ds}: monitor {percentile}")
-    require(tuple(all_counts[80]) == flags, f"{ds}: q80 monitor")
-    print(f"{ds}: {fits} classifier runs, {nshap} SHAP, {npi} PI, q95={scale:.6f}, q80 counts={all_counts[80]}")
+    require(tuple(all_counts[80]) == FLAGS_80[ds], f"{ds}: flag counts at the 80th percentile")
+    held_flags, held_total, later_flags, later_total = all_counts[80]
+    print(f"{ds}: {fits} runs, {nshap} SHAP and {npi} PI comparisons. "
+          f"W1 scale: {scale:.6f}. Flags at the 80th percentile: "
+          f"{held_flags}/{held_total} held-out S1, {later_flags}/{later_total} temporal.")
 
 
 def matched_psi():
@@ -134,7 +151,7 @@ def auxiliary_diagnostics():
                "mean_topk_jaccard_to_ensemble")
     groups = defaultdict(list)
     tree_counts = defaultdict(list)
-    for ds in EXPECTED:
+    for ds in COUNTS:
         tables = E / "core" / (ds + "_ediq95") / "results/tables"
         fits = rows(tables / "predictive_metrics.csv")
         data = rows(tables / "ensemble_diagnostics.csv")
@@ -160,7 +177,7 @@ def auxiliary_diagnostics():
                      if (name == "random_forest") == rf]
             require(abs(min(means) - low) <= rounding and abs(max(means) - high) <= rounding,
                     f"tree diagnostic range: {field}")
-    print("Tree diagnostics: all 189 core tree runs and published protocol-level ranges agree.")
+    print("Tree diagnostics: all 189 tree-based runs and the reported ranges by protocol agree.")
 
 
 def main():
@@ -169,8 +186,8 @@ def main():
         expected, rel = line.split("  ", 1)
         require(hashlib.sha256((ROOT / rel).read_bytes()).hexdigest() == expected,
                 f"checksum mismatch: {rel}")
-    print(f"Verified {len(manifest)} inventoried files.")
-    for ds in EXPECTED:
+    print(f"Verified checksums for {len(manifest)} files.")
+    for ds in COUNTS:
         core(ds)
     panel = rows(E / "coverage/class_pair_population_coverage.csv")
     missing = [r for r in panel if r["measurement_status"] == "missing"]
@@ -180,7 +197,7 @@ def main():
             "missing class comparisons")
     matched_psi()
     auxiliary_diagnostics()
-    print("PASS: published core counts, scores, contrasts, coverage and monitor checks.")
+    print("PASS: run counts, drift scores, protocol differences, coverage and flag rates agree.")
 
 
 if __name__ == "__main__":

@@ -119,17 +119,6 @@ def _build_regression_input(
     return reg[keep_cols].dropna().reset_index(drop=True)
 
 
-def _holm_with_nan(p_values: list[float]) -> list[float]:
-    adjusted = [float("nan")] * len(p_values)
-    finite_indices = [i for i, value in enumerate(p_values) if np.isfinite(value)]
-    if not finite_indices:
-        return adjusted
-    finite_adjusted = holm_bonferroni([float(p_values[i]) for i in finite_indices])
-    for index, value in zip(finite_indices, finite_adjusted):
-        adjusted[index] = float(value)
-    return adjusted
-
-
 def _association_table(
     merged: pd.DataFrame,
     *,
@@ -235,8 +224,8 @@ def _build_class_drift_associations(
     if "method" in stability.columns:
         stability = stability[stability["method"].astype(str) == "shap"].copy()
     stability = stability[(stability["class_id"] != -1) & stability["edi"].notna()].copy()
-    # The available PSI compares train/test within one fitted run. Other
-    # protocols need new endpoint-specific PSI, not the later manifest's PSI.
+    # Only S2 compares training and test samples from one fit. Its PSI
+    # cannot describe a comparison between two separate test samples.
     base_a = stability["run_id_t1"].astype(str).str.replace(r"::(train|test)$", "", regex=True)
     base_b = stability["run_id_t2"].astype(str).str.replace(r"::(train|test)$", "", regex=True)
     aligned = (stability["protocol_id"].eq("S2_forward_time")
@@ -414,7 +403,7 @@ def main() -> None:
     effect_path = output_root / "results" / "tables" / "effect_sizes.csv"
     write_table(effect_df, effect_path)
 
-    # Preserve the legacy summary file, but withhold unvalidated intervals.
+    # Report means only. These comparisons share samples and periods.
     bootstrap_rows = []
     boot_metric_cols = [c for c in [metric_col, "tko_at_10", "spearman_rho", "sign_stability", "w1_shift"] if c in df.columns]
     for method_name in method_names:
@@ -444,7 +433,7 @@ def main() -> None:
     write_table(bootstrap_df, bootstrap_path)
 
     reg_path = output_root / "results" / "tables" / "regression_rq4.csv"
-    # No model of the shared-period dependence has been validated.
+    # Shared periods also prevent us from treating the observations as independent.
     regression_out = _empty_regression_df()
     regression_out.loc[0] = {"status": DESCRIPTIVE_STATUS, "metric": metric_col, "n_obs": len(df)}
     write_table(regression_out, reg_path)

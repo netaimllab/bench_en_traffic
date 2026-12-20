@@ -4,7 +4,7 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
-CONFIG="${1:?Usage: scripts/reproduce_revision_v2.sh <revision-config.yaml>}"
+CONFIG="${1:?Usage: scripts/reproduce_revision_v2.sh <experiment.yaml>}"
 if [[ ! -f "$CONFIG" ]]; then
     echo "Experiment config not found: $CONFIG" >&2
     exit 2
@@ -66,7 +66,7 @@ FINGERPRINT_PATH="$PROVENANCE_DIR/source_config_fingerprint.sha256"
 if [[ -f "$FINGERPRINT_PATH" ]]; then
     PREVIOUS_FINGERPRINT="$(tr -d '[:space:]' < "$FINGERPRINT_PATH")"
     if [[ -n "$PREVIOUS_FINGERPRINT" && "$PREVIOUS_FINGERPRINT" != "$FINGERPRINT" ]]; then
-        echo "Refusing to mix artifacts from different source/config fingerprints." >&2
+        echo "The code or configuration differs from the previous run in this directory." >&2
         echo "Existing: $PREVIOUS_FINGERPRINT" >&2
         echo "Current:  $FINGERPRINT" >&2
         echo "Use a new output_root in the experiment config." >&2
@@ -233,4 +233,4 @@ run_phase methodology_audit python -m src.cli.audit_revision_outputs --config "$
 
 run_phase final_output_audit python -m src.cli.audit_revision_outputs --config "$CONFIG"
 
-echo "[$(date -Is)] REVISION RUN COMPLETE: $CONFIG"
+echo "[$(date -Is)] EXPERIMENT COMPLETE: $CONFIG"

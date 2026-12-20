@@ -20,10 +20,10 @@ from src.cli.run_sanity import (
 
 def _read_required(path: Path) -> pd.DataFrame:
     if not path.exists():
-        raise FileNotFoundError(f"Required revision artifact is missing: {path}")
+        raise FileNotFoundError(f"Missing results file: {path}")
     frame = pd.read_csv(path)
     if frame.empty:
-        raise ValueError(f"Required revision artifact is empty: {path}")
+        raise ValueError(f"Empty results file: {path}")
     return frame
 
 
@@ -174,7 +174,7 @@ def _audit_integrated_gradients(
     predictive: pd.DataFrame,
     experiment: dict[str, Any],
 ) -> tuple[dict[str, Any] | None, list[str]]:
-    """Audit every used attribution role; legacy runtime diagnostics are test-only."""
+    """Check all attribution samples. Runtime diagnostics cover test samples only."""
     from src.explainers.ig_audit import validate_roles
     issues: list[str] = []
     gate_cfg = experiment.get("integrated_gradients_audit", {}) or {}
@@ -691,7 +691,7 @@ def audit_outputs(config_path: str | Path) -> dict[str, Any]:
         decision_path = tables / "shap_budget_decision.json"
         if not decision_path.exists():
             raise FileNotFoundError(
-                f"Required revision artifact is missing: {decision_path}"
+                f"Missing results file: {decision_path}"
             )
         decision = json.loads(decision_path.read_text(encoding="utf-8"))
         required_identity_columns = {"case_id", "budget", "repeat"}
@@ -882,7 +882,7 @@ def audit_outputs(config_path: str | Path) -> dict[str, Any]:
         json.dumps(report, indent=2, sort_keys=True), encoding="utf-8"
     )
     if issues:
-        raise RuntimeError("Revision methodology audit failed: " + "; ".join(issues))
+        raise RuntimeError("Experiment checks failed: " + "; ".join(issues))
     return report
 
 

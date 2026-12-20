@@ -8,7 +8,6 @@ from typing import Any
 import joblib
 import numpy as np
 import pandas as pd
-from sklearn.model_selection import train_test_split
 
 from src.common.config import ensure_dirs, read_yaml
 from src.common.io import build_feature_lookup, get_configured_feature_columns, join_manifest_with_features, read_table, write_table
@@ -45,8 +44,7 @@ def _sample_per_class(df: pd.DataFrame, label_col: str, n_per_class: int, seed: 
 def _cap_samples(df: pd.DataFrame, *, label_col: str, max_samples: int, seed: int) -> pd.DataFrame:
     if max_samples <= 0 or len(df) <= max_samples:
         return df
-    # Stratified downsampling via index-based selection — avoids creating the
-    # unused remainder DataFrame that train_test_split produces.
+    # Sample row indices by class to avoid copying the unused rows.
     rng = np.random.default_rng(seed)
     per_class = max(1, max_samples // max(df[label_col].nunique(), 1))
     keep_idx = []
@@ -320,7 +318,7 @@ def main() -> None:
             continue
 
         attribution_prefix = "ig" if model_family == "mlp" else "shap"
-        # Resume only when both PI and the family-appropriate attribution exist.
+        # Skip a completed run only if both PI and its local explanations are available.
         out_dir_check = output_root / "results" / "checkpoints" / "explanations" / run_id
         attribution_file = out_dir_check / f"local_{attribution_prefix}.npy"
         if (
@@ -530,7 +528,7 @@ def main() -> None:
             if role_issues:
                 raise RuntimeError("; ".join(role_issues))
 
-        # LIME extraction (scoped to eligible models)
+        # Compute LIME explanations only for the selected models.
         enable_lime = bool(explain_cfg.get("enable_lime", False))
         lime_n_per_class = int(explain_cfg.get("lime_n_per_class", 100))
         lime_num_samples = int(explain_cfg.get("lime_num_samples", 5000))

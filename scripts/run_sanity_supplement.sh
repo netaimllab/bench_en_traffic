@@ -6,7 +6,7 @@ cd "$ROOT_DIR"
 
 CONFIG="${1:?Usage: scripts/run_sanity_supplement.sh <supplement-config.yaml>}"
 if [[ ! -f "$CONFIG" ]]; then
-    echo "Supplement config not found: $CONFIG" >&2
+    echo "Randomization check configuration not found: $CONFIG" >&2
     exit 2
 fi
 
@@ -39,7 +39,7 @@ PROVENANCE_DIR="$OUTPUT_ROOT/provenance"
 mkdir -p "$STATE_DIR" "$LOG_DIR" "$PROVENANCE_DIR"
 
 if ! grep -Rqs '^status=0$' "$SOURCE_OUTPUT_ROOT/provenance"/run_status*.txt; then
-    echo "Frozen source run does not have a successful final status." >&2
+    echo "The source run has no record of successful completion." >&2
     exit 3
 fi
 
@@ -73,7 +73,7 @@ FINGERPRINT_PATH="$PROVENANCE_DIR/source_config_fingerprint.sha256"
 if [[ -f "$FINGERPRINT_PATH" ]]; then
     PREVIOUS_FINGERPRINT="$(tr -d '[:space:]' < "$FINGERPRINT_PATH")"
     if [[ -n "$PREVIOUS_FINGERPRINT" && "$PREVIOUS_FINGERPRINT" != "$FINGERPRINT" ]]; then
-        echo "Refusing to mix supplement fingerprints in one output root." >&2
+        echo "The code or settings changed. Use a new directory for the randomization checks." >&2
         echo "Existing: $PREVIOUS_FINGERPRINT" >&2
         echo "Current:  $FINGERPRINT" >&2
         exit 4
@@ -177,4 +177,4 @@ touch "$STATE_DIR/sanity_audit.$FINGERPRINT.done"
 printf 'status=0\nstarted_utc=%s\nended_utc=%s\nfingerprint=%s\nsource_output_root=%s\n' \
     "$STARTED_UTC" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$FINGERPRINT" \
     "$SOURCE_OUTPUT_ROOT" > "$STATUS_PATH"
-echo "Sanity supplement completed successfully: $OUTPUT_ROOT"
+echo "Randomization checks complete: $OUTPUT_ROOT"

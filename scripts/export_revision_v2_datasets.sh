@@ -32,7 +32,7 @@ fi
 mkdir -p revision_runs/v2/data_exports
 exec 9>revision_runs/v2/data_exports/.export.lock
 if ! flock -n 9; then
-  echo "ERROR: another revision-v2 export process holds the export lock" >&2
+  echo "ERROR: another dataset export is already running" >&2
   exit 1
 fi
 

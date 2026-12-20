@@ -5,8 +5,8 @@ edi:
   weights: [0.25, 0.25, 0.25, 0.25]
   w1_reference_quantile: 0.95
   w1_ref95_frozen: null
-  # Frozen from the audited 32-step MLP/IG diagnostic under source fingerprint
-  # c58d5de524ce9d358721377d8fb59c23dd4998a93e58400ae5dbb168ef896ea7.
+  # Initial scale from the 32-step Integrated Gradients check. For the final
+  # 256-step analysis, use the S1 scale in stability_metrics_ig_v3.yaml.
   w1_ref95_frozen_by_dataset:
     tls_year22: 0.12485308197188566
   w1_reference_config_ids_by_dataset:

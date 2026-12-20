@@ -203,12 +203,10 @@ def _purge_temporal_boundary_overlaps(
     is_in_time: bool,
     max_overlap_seconds: float,
 ) -> tuple[pd.DataFrame, list[dict[str, Any]], dict[str, int]]:
-    """Remove bounded boundary overlaps from both adjacent forward-time roles.
+    """Remove short overlaps from both sides of a time split.
 
-    Provider periods may use inclusive endpoints or overlap briefly. A symmetric
-    purge preserves strict train < val < test ordering without assigning
-    contemporaneous observations to different temporal roles. Overlaps larger
-    than the declared tolerance remain hard failures.
+    Training must end before validation starts, and validation must end
+    before testing starts. Reject overlaps longer than the allowed interval.
     """
     if max_overlap_seconds < 0:
         raise ValueError("max_overlap_seconds must be non-negative")
@@ -288,12 +286,9 @@ def _cap_manifest_roles(
     seed: int,
     min_per_class: int = 0,
 ) -> pd.DataFrame:
-    """Deterministically cap manifest roles with stratified sampling.
+    """Limit sample counts in each split without changing its time boundaries.
 
-    Caps are optional and are applied after leakage-safe temporal roles have
-    been assigned. Consequently, date-block and forward-time boundaries remain
-    unchanged. This moves the experiment's declared sample caps upstream so
-    downstream joins do not materialize millions of rows that will be discarded.
+    Sample by class before loading features to avoid reading unused rows.
     """
     if not role_caps:
         return manifest
@@ -360,7 +355,7 @@ def _sample_explanation_manifest(
     label_col: str,
     seed: int,
 ) -> pd.DataFrame:
-    """Sample uncapped temporal roles for class-balanced attribution extraction."""
+    """Select explanation samples by class before applying the training and test limits."""
     if n_per_class <= 0:
         return manifest.iloc[:0].copy()
     rng = np.random.default_rng(int(seed) + 97_531)

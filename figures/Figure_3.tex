@@ -12,11 +12,11 @@
     arrow/.style={-{Latex[length=2mm]}, line width=0.6pt}
   ]
     \node[box, text width=.88\columnwidth] (cal)
-      {Estimate a threshold $\tau$ for each model from the S1 calibration period.};
+      {Estimate a threshold $\tau$ for each model and dataset\\from the S1 calibration period.};
     \node[branch, below=7mm of cal, xshift=-.245\columnwidth] (val)
       {Held-out S1\\Reference flag rate};
     \node[branch, below=7mm of cal, xshift=.245\columnwidth] (temp)
-      {S2 and S3\\Separate flag rates};
+      {Separate flag rates\\S2 and, where available, S3};
     \node[box, text width=.88\columnwidth, below=7mm of val, xshift=.245\columnwidth] (review)
       {Compare flag rates and examine\\the counts of correct predictions.};
     \coordinate (fork) at ([yshift=-3mm]cal.south);

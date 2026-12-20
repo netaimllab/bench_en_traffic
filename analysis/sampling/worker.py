@@ -41,7 +41,7 @@ def batch_scores(x, y, ref):
     active = np.maximum(abs(su), abs(sv)) >= 1e-6
     sign = np.divide(((np.sign(su) == np.sign(sv)) & active).sum(axis=1), active.sum(axis=1),
                      out=np.ones(len(x)), where=active.any(axis=1))
-    # Equal endpoint sample sizes make the empirical quantile distances equiprobable.
+    # For equal sample sizes, W1 is the mean absolute difference between sorted values.
     w1 = np.abs(np.sort(x.astype(float), axis=1) - np.sort(y.astype(float), axis=1)).mean(axis=(1,2))
     rank = ((1-tko) + (1-rho)/2)/2
     edi = (2*rank + 1-sign + np.minimum(w1/ref, 1))/4

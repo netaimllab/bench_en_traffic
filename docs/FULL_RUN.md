@@ -1,24 +1,40 @@
-# Running the experiments from source data
+# Run the benchmark from source data
 
-Use a fresh checkout on Linux with Bash 4 or later, GNU core utilities, GNU time at `/usr/bin/time`, curl and flock. The experiments used Python 3.13.9. The core tree and linear classifiers use one CPU thread. The multilayer perceptron (MLP) study uses CUDA for training and Integrated Gradients (IG) for explanations. A full run takes days and stores the exported flows, splits, fitted models and per-flow attribution arrays locally.
+Use these steps to train the classifiers and calculate new results. To check the saved results without training, follow the [README](../README.md) instead.
+
+The commands below cover the main benchmark, the Random Forest (RF) comparison, the neural network experiment and the flag thresholds. Three additional analyses start from saved results: the matched-flow Population Stability Index (PSI), the comparison of explanations on a common probability scale and the 100-draw resampling analysis. The repository includes their analysis routines and aggregate results, but not an automated workflow from raw traffic for these three analyses.
+
+## 1. Prepare the environment
+
+Use a fresh checkout on Linux. Run all commands from the repository root.
+
+- Install Bash 4 or later, GNU core utilities, GNU time at `/usr/bin/time`, `curl` and `flock`.
+- Use Python 3.13.9 to match the training environment. The version list below is for Linux.
+- The tree and linear models use one CPU thread. Training the multilayer perceptron (MLP) requires a CUDA-compatible NVIDIA GPU and driver.
+- Allow several days for a full run. Keep enough space for the exported traffic, data splits, fitted models and per-flow explanations.
 
 ```bash
 python3.13 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r environment/requirements-linux.txt
+python -m pytest -q tests
 ```
 
-The version list is specific to Linux and includes accelerator packages. The neural study also requires a compatible NVIDIA driver. To run the implementation tests in this environment, use `python -m pytest -q tests`.
+## 2. Obtain the traffic data
 
-Obtain the HDF5 variants listed below from the three dataset records in the [README](../README.md). Put them beneath `data/raw/cesnet/`, or point `CESNET_SOURCE_ROOT` at a directory with this layout:
+Download the HDF5 files from the [CESNET records](../README.md#train-the-models-from-source-data). Put them in the following directories:
 
 ```text
-S/CESNET-TLS-Year22-S.h5
-S/CESNET-QUICEXT-25-S.h5
-XS/CESNET-QUIC22-XS.h5
+data/raw/cesnet/S/CESNET-TLS-Year22-S.h5
+data/raw/cesnet/S/CESNET-QUICEXT-25-S.h5
+data/raw/cesnet/XS/CESNET-QUIC22-XS.h5
 ```
 
-Run in order **from the repository root**:
+If the files are elsewhere, set `CESNET_SOURCE_ROOT` to the directory that contains `S/` and `XS/`. The export step needs internet access to download the service maps.
+
+## 3. Run the stages in order
+
+Wait for each command to finish successfully before starting the next one.
 
 ```bash
 bash scripts/run_experiments.sh export
@@ -27,18 +43,22 @@ bash scripts/run_experiments.sh calibrate
 bash scripts/run_experiments.sh monitor
 ```
 
-1. **Export:** prepares the local data cache and retrieves service maps. Compare export counts, schemas, periods and service-map hashes with `evidence/datasets/`. The fixed-class policy is in `configs/datasets/label_policies/`.
-2. **Train and explain:** trains and explains classifiers on three datasets and runs the Random Forest (RF) ablation, the neural study and the balanced TLS randomization check. The EDI values in `revision_runs/v2/` are intermediate results.
-3. **Calibrate:** writes results to new, empty directories under `revision_runs/v3/*_ediq95/`. The reference is the 95th percentile of Wasserstein distances in the S1 primary baseline. The RF ablation uses the TLS core reference; IG uses a separate reference. If the measured reference differs from the published value by more than an absolute tolerance of `1e-12`, calibration stops before writing the new results.
-4. **Monitor:** computes budget sensitivity from the calibrated results and saved attributions, then independently checks the thresholds, counts and decision agreement. This stage also requires a new, empty output directory.
+1. **Export** prepares the traffic data. Compare the fields, periods, row counts and service map checksums in the export manifests with `evidence/datasets/`. The fixed application lists are in `configs/datasets/label_policies/`.
+2. **Train** fits the models, calculates explanations and runs the randomization checks. It includes the RF and MLP experiments. The Explanation Drift Index (EDI) scores in `revision_runs/v2/` are intermediate values.
+3. **Calibrate** recomputes EDI using the 95th percentile of Wasserstein distances in the S1 calibration period. The RF comparison uses the main TLS scale. Integrated Gradients uses a separate scale. Each dataset needs an empty output directory under `revision_runs/v3/`. The script stops if its reference differs from the configured value by more than `1e-12`.
+4. **Monitor** checks how the number of available flows affects the flags. It verifies the thresholds, flag counts and agreement with the full sample. The output directory `revision_runs/v3/monitor_budget_sensitivity/` must be new or empty.
 
-The offline rebuild reads `evidence/`. To check a new run, compare its `results/tables/` with the corresponding `evidence/core/` tables by run ID, method, endpoint and class. Compare numerical values with floating-point tolerances; file hashes can differ across platforms.
+Keep the training directories in place. The calibrated runs link to the original splits and explanations. Use a fresh checkout for a new run if the source code or settings have changed.
 
-These commands cover the core benchmark, the RF and IG studies, and the monitor. For the matched-flow PSI analysis, common-output pilot and 100-draw resampling study, the package provides analysis routines and aggregate data rather than a full pipeline from raw traffic. The [evidence map](EVIDENCE.md) identifies the starting data for each check.
+## 4. Compare the results
 
-## Recompute the additional sensitivity checks
+For each dataset, compare the files in `revision_runs/v3/*_ediq95/results/tables/` with the matching files in `evidence/core/`. Match records by run, method, sample and application as appropriate. Compare numerical values rather than file hashes across platforms.
 
-The offline rebuild uses only aggregate records. To regenerate the feature example and the fitting-flow exclusions from calibrated runs that retain the split manifests, attributions and sample metadata, use:
+The offline rebuild always reads `evidence/`. It does not automatically switch to newly trained models. The [table and figure guide](EVIDENCE.md) lists the inputs for each result.
+
+## Optional: check the effect of training flows
+
+These commands use the calibrated runs, including their saved splits and per-flow explanations. The first extracts the TLS application example in Figure 5. The loop recalculates S2 drift after removing flows used to fit the classifier from the reference sample.
 
 ```bash
 mkdir -p build/extraction
@@ -48,6 +68,6 @@ for dataset in tls_year22 quicext25 quic22; do
 done
 ```
 
-Before excluding fitting flows, the extractor checks all four SHAP components and the composite against the calibrated scores. The exclusion changes the reference sample, not the fitted model, preprocessing or attribution background. A comparison with no remaining correct reference flows has a missing filtered score.
+The script checks all four SHAP components and EDI against the calibrated scores before excluding flows. It does not change the model, preprocessing or SHAP background. If no correctly classified reference flows remain, the new score is missing.
 
-The optional `--psi` argument takes a matched-flow PSI checkpoint directory with a subdirectory per run. The extractor validates the checksums, class, counts and EDI before reading the two feature-group means. Without these checkpoints the two PSI columns are omitted. The distributed aggregates include those columns so that the support adjustment needs no flow-level data. The full-data commands above do not regenerate the matched-flow checkpoints.
+The optional `--psi` argument requires a matched-flow PSI checkpoint directory with one subdirectory per run. The script checks the file hashes, class, flow counts and EDI before reading the feature-group means. Without these checkpoints it omits the two PSI columns. The saved tables in `evidence/sensitivity/` already include these columns. The commands above do not generate the PSI checkpoints.

@@ -1,4 +1,4 @@
-"""Full-grid per-class calculation, including explicit unavailable conditions."""
+"""Compute PSI for each class and record which comparisons lack data."""
 import numpy as np
 from .engine import draw_indices,evaluate,id_hash,make_partitions,resample
 from .binning import affine_diagnostic

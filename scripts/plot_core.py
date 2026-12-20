@@ -1,4 +1,4 @@
-"""Generate pair-weighted protocol tables and figures from the published evidence."""
+"""Build protocol tables and figures from the saved measurements."""
 
 import argparse
 import gzip
@@ -416,7 +416,7 @@ def collect(destination):
             )
             rates["fraction"] = rates["sum"] / rates["size"]
             flags[ds, pct] = rates
-            # Reconcile every protocol split with the original pooled reference.
+            # Check that the separate S2 and S3 counts add up to the saved temporal total.
             row = expected[
                 (expected.dataset_id == ds) & (expected.percentile == pct)
             ].iloc[0]
@@ -536,8 +536,8 @@ def protocol_figure(matches, out):
         == {(ds, period) for ds, period, _ in panels},
         "Unexpected shared test months",
     )
-    fig, axes = plt.subplots(1, 3, figsize=(7, 2.07), sharey=True)
-    fig.subplots_adjust(left=0.15, right=0.99, top=0.79, bottom=0.27, wspace=0.15)
+    fig, axes = plt.subplots(1, 3, figsize=(7, 2.48), sharey=True)
+    fig.subplots_adjust(left=0.15, right=0.99, top=0.82, bottom=0.22, wspace=0.15)
     y = np.arange(len(models))
     for ax, (ds, period, label) in zip(axes, panels):
         part = matches[(matches.dataset == ds) & (matches.period == period)]
@@ -549,16 +549,23 @@ def protocol_figure(matches, out):
             "Incomplete seed panel",
         )
         means = values.mean(axis=1)
-        ax.axvline(0, color="#4a4a4a", lw=0.8)
+        ax.axvline(0, color="#707070", lw=0.65, zorder=1)
+        # A thin mean tick leaves short seed ranges visible at print size.
+        ax.vlines(means, y - 0.16, y + 0.16, color="#17263d", lw=0.9, zorder=3)
+        low, high = values.min(axis=1), values.max(axis=1)
         ax.errorbar(
-            means, y, xerr=np.vstack([means - values.min(axis=1), values.max(axis=1) - means]),
-            fmt="none", ecolor=COLORS[0], elinewidth=1.15, capsize=2.3, capthick=0.95,
+            means, y, xerr=np.vstack([means - low, high - means]),
+            fmt="none", ecolor=COLORS[0], elinewidth=1.1, capsize=2.3, capthick=0.7,
+            zorder=2,
         )
-        ax.scatter(means, y, color="#17263d", marker="D", s=9, zorder=3)
-        for i, mean in enumerate(means):
-            ax.text(0.332, i, f"{mean:+.3f}", ha="right", va="center", fontsize=7.4)
+        for i, (mean, lo, hi) in enumerate(zip(means, low, high)):
+            ax.text(
+                0.5, i + 0.43, f"{mean:+.3f} [{lo:+.3f}, {hi:+.3f}]",
+                transform=ax.get_yaxis_transform(), ha="center", va="center",
+                fontsize=7.5, bbox=dict(facecolor="white", edgecolor="none", pad=0.6),
+            )
         ax.set_title(f"{DS[ds]}\n{label}", fontsize=8.5, pad=5)
-        ax.set_xlim(-0.068, 0.338)
+        ax.set_xlim(-0.063, 0.227)
         ax.set_xticks([-0.05, 0, 0.1, 0.2], [r"$-0.05$", "0", "0.1", "0.2"])
         ax.tick_params(axis="x", labelsize=7)
         ax.set_yticks(
@@ -567,7 +574,7 @@ def protocol_figure(matches, out):
         ax.tick_params(axis="y", length=0, labelsize=7.5)
         ax.grid(axis="x", color="0.88", lw=0.55)
         ax.spines["left"].set_visible(False)
-    axes[0].set_ylim(3.5, -0.5)
+    axes[0].set_ylim(3.78, -0.32)
     fig.supxlabel("Difference in macro-F1 (retrained S3 minus frozen S2)", fontsize=8.5)
     return save(fig, 4, out)
 
@@ -742,13 +749,17 @@ def associations(out):
             value = (
                 f"{v:.2f}" if np.isfinite(v) else ("N" if j == 0 and col == 3 else "C")
             )
+            # Select the higher-contrast text color for the actual cell fill.
+            rgb = np.asarray(cmap(img.norm(v))[:3])
+            linear = np.where(rgb <= 0.04045, rgb / 12.92, ((rgb + 0.055) / 1.055) ** 2.4)
+            luminance = linear @ [0.2126, 0.7152, 0.0722]
             ax.text(
                 col,
                 row,
                 value,
                 va="center",
                 ha="center",
-                color="white" if abs(v) >= 0.58 else "#111111",
+                color="black" if (luminance + 0.05) ** 2 >= 0.05 * 1.05 else "white",
                 fontsize=8,
             )
     for i, ds in enumerate(DS):

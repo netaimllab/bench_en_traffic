@@ -306,9 +306,7 @@ def _load_metrics_cfg(exp_cfg: dict[str, Any], output_root: Path) -> dict[str, A
     cfg_path = exp_cfg.get("metrics_config", "configs/metrics/stability_metrics.yaml")
     p = Path(cfg_path)
     if not p.is_absolute():
-        # Configuration paths are repository-relative; output_root controls
-        # generated artifacts only. Retain the old output-root fallback for
-        # temporary/legacy experiment layouts.
+        # Look for the configuration in the repository first, then in the run directory.
         repository_relative = p.resolve()
         p = repository_relative if repository_relative.exists() else _resolve_path(output_root, cfg_path)
     if not p.exists():
@@ -556,7 +554,7 @@ def main() -> None:
 
         shap_pre_rows: list[dict[str, Any]] = []
 
-        # S2 strict path: compare train-period vs test-period explanations within each run.
+        # S2 compares training and test explanations from the same fitted model.
         for run_id, test_art in shap_test_by_run.items():
             if test_art.protocol_id != "S2_forward_time":
                 continue
@@ -747,8 +745,7 @@ def main() -> None:
             output_root / "results" / "tables" / "w1_calibration.csv",
         )
 
-        # Backwards-compatible scalar: used by the ablation block below; we
-        # keep it for downstream code that does not yet branch on dataset_id.
+        # The weight comparison below uses a single reference scale.
         w1_ref95 = next(iter(w1_ref95_by_dataset.values()), 1.0)
         w1_ref95_source = next(iter(w1_ref95_source_by_dataset.values()), "default")
 
@@ -844,9 +841,7 @@ def main() -> None:
                 corr_df = pd.DataFrame(columns=["metric_a", "metric_b", "pearson", "spearman"])
             write_table(corr_df, output_root / "results" / "tables" / "inter_metric_correlation.csv")
 
-            # W1 normalization sensitivity. Every transform is
-            # calibrated from the same declared S1 reference rows; no temporal
-            # evaluation row contributes to its own normalization.
+            # Use the same S1 calibration sample for each W1 normalization method.
             normalization_cfgs = metrics_cfg.get("edi_normalization_configs", {}) or {}
             for r in shap_pre_rows:
                 dataset_id = str(r["dataset_id"])
@@ -980,8 +975,7 @@ def main() -> None:
             output_root / "results" / "tables" / "inter_metric_correlation.csv",
         )
 
-    # Permutation-only fallback metrics.
-    # Group artifacts directly to preserve PermArtifact objects.
+    # Compute permutation importance metrics for the available run pairs.
     perm_s1_groups: dict[tuple, list[PermArtifact]] = defaultdict(list)
     for part in perm_artifacts:
         if part.protocol_id != "S1_in_time":

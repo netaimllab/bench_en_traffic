@@ -61,7 +61,7 @@ def select_cohorts(manifest, extraction, classes, seed=11022, per_class=2, backg
     train = manifest[manifest.role.eq("train")]
     require(set(train.label) == set(range(50)), "Background role lacks selected label universe")
     queues = {int(c): order_ids(g.sample_id, seed) for c, g in train.groupby("label")}
-    # Shuffle the class traversal deterministically; do not privilege low numeric labels.
+    # Shuffle the class order with a fixed seed so lower labels have no priority.
     class_order = list(map(int, order_ids(map(str, range(50)), seed)))
     background = []
     while len(background) < background_size:
@@ -76,7 +76,7 @@ def select_cohorts(manifest, extraction, classes, seed=11022, per_class=2, backg
         candidates = extraction[extraction.role.eq(role)]
         for cls in classes:
             available = candidates[candidates.label.eq(cls)]
-            # Both arms exclude all fitted training/validation IDs and the background.
+            # Exclude training, validation and background flows from both samples.
             excluded = role_ids["train"] | role_ids["val"] | set(background)
             if role == "train":
                 excluded |= role_ids["test"]

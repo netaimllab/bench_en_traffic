@@ -1,4 +1,4 @@
-analysis_version: tnsm-r2-v2-sanity-supplement
+analysis_version: benchmark-v2-sanity-supplement
 dataset_config: configs/datasets/tls_year22.yaml
 protocol_ids: [S1_in_time, S2_forward_time, S3_rolling_window]
 seed_list: [42, 456, 2026]
